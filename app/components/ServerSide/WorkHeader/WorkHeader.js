@@ -95,7 +95,7 @@ export default function WorkHeader({
         </div>
         <div className={styles.metadata_item_with_offset}>
           <DollarOutlined /> APC (est):{" "}
-          {apc.paid.provenance ? (
+          {apc?.paid?.provenance ? (
             <Tooltip
               title={`Fuente: ${apc.paid.provenance}`}
               className={styles.apc_container}

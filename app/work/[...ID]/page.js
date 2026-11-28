@@ -24,6 +24,7 @@ import { PRODUCT_TYPES } from "@/lib/constants";
 import Script from "next/script";
 import UseCleanupAltmetric from "@/lib/hooks/useCleanupAltmetric";
 import { workIdFromParams, workPath } from "@/lib/utils/workId";
+import URLBuilder from "@/lib/utils/URLBuilder";
 
 export const metadata = {
   title: "ImpactU - Detalle del Producto",
@@ -54,7 +55,7 @@ export const metadata = {
  */
 export default async function WorkPage({ params }) {
   const workId = workIdFromParams(params.ID);
-  const URL = workPath(workId);
+  const URL = URLBuilder(workPath(workId), {}, { view: "summary" });
   const { data } = await getData(URL);
   const workData = data.data;
 
