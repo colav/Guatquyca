@@ -1,7 +1,7 @@
 /*
  * F139: minimal tests of the page of the board «Agendas y capacidades» (load, change of tab, «Ver lista completa» and notices).
  * [mock] They need the dev server of Luis on 3000 (D-100), running from the folder that has this board, and the local test data. They
- * are skipped when nothing listens or when the server does not have the route.
+ * are skipped when nothing listens or when the server does not have the route. Updated by F140, F140b and F140c.
  */
 import { test, expect } from "@playwright/test";
 
@@ -57,14 +57,106 @@ test("changing the inner tab keeps it in the URL; the gaps, the demands, the the
   }
 });
 
-test("«Ver lista completa» shows every item and goes back to the top 10", async ({ page }) => {
+test("the complete list only has the axes that meet the criteria and goes back to the top 10 (D-315)", async ({ page }) => {
   await open(page);
   const ranking = page.getByTestId("ranking-p1");
-  await ranking.getByRole("button", { name: "Ver lista completa (246)" }).click();
-  await expect(ranking.getByTestId("axis-name")).toHaveCount(246);
-  await expect(ranking).toContainText("Cumple; fuera por el tope del tema");
+  await ranking.getByRole("button", { name: "Ver todos los ejes que cumplen los criterios (64)" }).click();
+  await expect(ranking.getByTestId("axis-name")).toHaveCount(64);
+  await expect(ranking.getByTestId("capped-out")).toHaveCount(39);
+  await expect(ranking.getByTestId("capped-out").first()).toHaveText("Fuera del top por el tope de 2 ejes por tema");
+  await expect(ranking).not.toContainText("Estado en la regla");
+  await expect(page.getByRole("switch")).toHaveCount(0);
   await ranking.getByRole("button", { name: "Ver los diez primeros" }).click();
   await expect(ranking.getByTestId("axis-name")).toHaveCount(10);
+  await page.getByRole("tab", { name: "Subcampos reconocidos" }).click();
+  await expect(page.getByRole("button", { name: "Ver todos los subcampos (18)" })).toBeVisible();
+});
+
+test("a click on a row or a square focuses the graph; another click or the background goes back (D-314)", async ({ page }) => {
+  await open(page);
+  const graph = page.getByTestId("group-graph");
+  const circles = graph.getByTestId("graph-group");
+  await expect(circles.first()).toBeVisible();
+  const all = await circles.count();
+  const row = page.getByTestId("ranking-p1").getByTestId("focus-row").first();
+  /* Keyboard from the table. */
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(graph).not.toHaveAttribute("data-focus", "");
+  expect(await circles.count()).toBeLessThan(all);
+  await page.keyboard.press("Enter");
+  await expect(circles).toHaveCount(all);
+  /* A cell of the row, outside the name. */
+  await page.getByTestId("ranking-p1").locator("tbody tr.ant-table-row").nth(1).locator("td").nth(3).click();
+  await expect(graph.locator('[data-testid="graph-item"][aria-pressed="true"]')).toHaveCount(1);
+  await graph.click({ position: { x: 4, y: 4 } });
+  await expect(graph).toHaveAttribute("data-focus", "");
+  /* The square of the graph. */
+  const square = graph.getByTestId("graph-item").nth(2).locator("rect");
+  await square.click();
+  await expect(graph).not.toHaveAttribute("data-focus", "");
+  await square.click();
+  await expect(circles).toHaveCount(all);
+  await expect(graph.locator('[data-testid="graph-edge"][data-international="1"]').first()).toBeVisible();
+});
+
+test("tab 5: the same focus by theme, no button, and the production by area in each row", async ({ page }) => {
+  await open(page, "?tab=p5");
+  const ranking = page.getByTestId("ranking-p5");
+  const graph = page.getByTestId("group-graph");
+  await ranking.getByTestId("focus-row").first().click();
+  await expect(graph).not.toHaveAttribute("data-focus", "");
+  await expect(ranking.getByRole("button", { name: /Ver todos/ })).toHaveCount(0);
+  await ranking.locator(".ant-table-row-expand-icon").first().click();
+  await expect(ranking.getByTestId("theme-areas")).toContainText("Humanidades (incluye artes)");
+  await expect(page.getByTestId("graph-legend")).toContainText("Ciencias médicas y de la salud");
+});
+
+test("the card of an axis opens with the pointer, the keyboard and the square of the graph (D-317)", async ({ page }) => {
+  await open(page);
+  const data = await (await page.request.get(`${ROUTE}/data`)).json();
+  const name = page.getByTestId("ranking-p1").getByTestId("axis-name").first();
+  const axis = data.axes[await name.getAttribute("data-axis")];
+  await expect(name).toHaveText(axis.shortName);
+  const card = page.getByTestId("axis-card").filter({ visible: true });
+  const check = async () => {
+    for (const text of [axis.name, `${axis.doc} · ${axis.level}`, axis.code, "Ubicación en el documento", data.themes[axis.theme]]) {
+      await expect(card).toContainText(text);
+    }
+  };
+  const away = async () => {
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => document.activeElement?.blur());
+    await expect(card).toHaveCount(0);
+  };
+  await name.hover();
+  await check();
+  await away();
+  await page.getByTestId("ranking-p1").getByTestId("focus-row").first().focus();
+  await check();
+  await away();
+  await page.getByTestId("group-graph").getByTestId("graph-item").first().focus();
+  await check();
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 820, height: 1000 } });
+  test("a tap on the name opens the card", async ({ page }) => {
+    await open(page);
+    await page.getByTestId("ranking-p1").getByTestId("axis-name").first().tap();
+    await expect(page.getByTestId("axis-card").filter({ visible: true })).toContainText("Ubicación en el documento");
+  });
+  test("a tap opens the card of a square of the graph and of an axis that is not in the graph", async ({ page }) => {
+    await open(page);
+    const card = page.getByTestId("axis-card").filter({ visible: true });
+    await page.getByTestId("group-graph").getByTestId("graph-item").nth(1).locator("rect").tap();
+    await expect(card).toContainText("Código");
+    await open(page, "?tab=p3");
+    const name = page.getByTestId("demands-low").getByTestId("axis-name").first();
+    await name.tap();
+    await expect(card).toContainText("Código");
+  });
 });
 
 test("with a filter, the two notices of the gaps are told apart; «Quitar filtros» goes back", async ({ page }) => {
