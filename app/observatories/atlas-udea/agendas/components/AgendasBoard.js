@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /* Components */
 import AgendaTab from "./AgendaTabs";
+import { shortName } from "./AxisCard";
 import FiltersBar from "./FiltersBar";
 import CutoffNote from "@/app/observatories/components/CutoffNote";
 import LoadError from "@/app/observatories/components/LoadError";
@@ -64,7 +65,7 @@ export default function AgendasBoard() {
 
 /** «a», «a y b» or «a, b y c»: with fewer than three axes the sentence names the ones there are. */
 function headline(top) {
-  const names = top.slice(0, 3).map((r) => `«${r.name}»`);
+  const names = top.slice(0, 3).map((r) => `«${shortName(r)}»`);
   if (!names.length) return HEADLINE_EMPTY;
   if (names.length === 3) return fill(HEADLINE, { eje_1: names[0], eje_2: names[1], eje_3: names[2] });
   return HEADLINE.replace("{eje_1}, {eje_2} y {eje_3}", () => names.join(" y "));

@@ -4,35 +4,50 @@
 import { useState } from "react";
 
 /* Components */
+import AxisCard, { shortName } from "./AxisCard";
 import FilterHelp from "@/app/observatories/components/FilterHelp";
 
+/* lib */
+import { TILE_COLORS } from "@/lib/observatories/palette";
+
 /* Texts */
-import { COLUMNS, PROVISIONAL, fill } from "./agendaTexts";
+import { CAPPED_OUT, COLUMNS, PROVISIONAL, SHOW_ALL, SHOW_ALL_HELP, SHOW_TOP, fill } from "./agendaTexts";
 
 /* UI Library Components */
-import { Button, Popover, Table, Typography } from "antd";
+import { Button, ConfigProvider, Popover, Table, Tooltip, Typography } from "antd";
 
 /* Constants */
 const FULL_LIST_HEIGHT = 520;
+const EXPAND_WIDTH = 32;
+/* Compact tables (F140): the width they free goes to the graph. */
+const COMPACT_THEME = { components: { Table: { cellPaddingBlockSM: 5, cellPaddingInlineSM: 5, cellFontSizeSM: 13 } } };
 const DASH = PROVISIONAL.noData;
+const TWO_LINES = { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", lineHeight: 1.35 };
+const DOC_LINES = { ...TWO_LINES, fontSize: 10.5, lineHeight: 1.3 };
+const PLAIN_BUTTON = { display: "block", width: "100%", border: 0, background: "transparent", padding: 0, font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" };
 
 export const fmt = (n) => (typeof n === "number" ? n.toLocaleString("es-CO") : DASH);
 export const fmtDecimal = (n, digits = 2) =>
   typeof n === "number" ? n.toLocaleString("es-CO", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : DASH;
-/* [mock] The reasons come as written by B187, with the decimal point and «>=». */
-const reasonText = (reason) => reason.replace(/(\d)\.(\d)/g, "$1,$2").replace(/>=/g, "≥").replace(/^./, (c) => c.toUpperCase());
 
 /** Header of a column with its (i) button. */
 function Header({ column, rules, label = column.label }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, flexWrap: "wrap", justifyContent: "inherit", fontSize: 12 }}>
       {label}
       {column.help ? <FilterHelp label={label} ariaLabel={PROVISIONAL.columnHelp(label)}>{fill(column.help, { rules })}</FilterHelp> : null}
     </span>
   );
 }
 
-const SUB = { display: "block", fontSize: 11, lineHeight: 1.3 };
+/** A text in two lines at most; the whole text is in its tooltip. */
+export function Clamp({ text, testId, style }) {
+  return (
+    <Tooltip title={text} mouseEnterDelay={0.4}>
+      <span data-testid={testId} style={{ ...TWO_LINES, ...style }}>{text}</span>
+    </Tooltip>
+  );
+}
 
 /** Mentions by subregion: the figure opens the table of the nine subregions. */
 function Mentions({ row }) {
@@ -62,82 +77,127 @@ function Mentions({ row }) {
   );
 }
 
-const number = (key, column, render, rules, width = 86) => ({ key, title: <Header column={column} rules={rules} />, render, align: "right", width });
+const number = (key, column, render, rules, width) => ({ key, title: <Header column={column} rules={rules} />, render, align: "right", width });
 
-/** Columns of the lists of axes, by name. */
+/**
+ * Columns of the lists of axes, by name. The column with `isName` names the row (draw it through `nameColumn`): it selects the item in
+ * the graph and, with `card`, opens the card of the axis.
+ */
 export function axisColumns(keys, rules) {
   const all = {
-    rank: { key: "rank", title: "#", render: (r) => r.rank, width: 36, align: "right" },
+    rank: { key: "rank", title: "#", render: (r) => r.rank, width: 28, align: "right" },
     axis: {
-      key: "axis", width: 158, title: <Header column={COLUMNS.axis} rules={rules} />,
-      render: (r) => (
-        <span data-testid="axis-name" data-axis={r.id}>
-          {r.name}
-          <Typography.Text type="secondary" style={SUB}>{r.doc} · {r.level}</Typography.Text>
-        </span>
-      ),
+      key: "axis", width: 164, isName: true, card: true, title: <Header column={COLUMNS.axis} rules={rules} />,
+      render: (r) => <span data-testid="axis-name" data-axis={r.id} style={{ ...TWO_LINES, fontSize: 12.5 }}>{shortName(r)}</span>,
+      below: (r) => <Typography.Text type="secondary" style={DOC_LINES}>{r.doc} · {r.level}</Typography.Text>,
     },
-    theme: { key: "theme", width: 92, title: <Header column={COLUMNS.theme} rules={rules} />, render: (r) => <span style={{ fontSize: 12 }}>{r.themeName}</span> },
-    products: number("products", COLUMNS.products, (r) => fmt(r.products), rules, 76),
-    fwci: number("fwci", COLUMNS.fwci, (r) => fmtDecimal(r.fwci), rules, 56),
-    strong: number("strong", COLUMNS.strong, (r) => (typeof r.classified === "number" ? PROVISIONAL.strongOf(r.strong, r.classified) : DASH), rules, 68),
-    demand: number("demand", COLUMNS.demand, (r) => (typeof r.convDocs === "number" ? PROVISIONAL.documents(r.convDocs) : DASH), rules, 90),
-    mentions: number("mentions", COLUMNS.mentions, (r) => <Mentions row={r} />, rules, 90),
-    low: number("low", COLUMNS.low, (r) => fmt(r.low), rules, 90),
-    withSector: { key: "withSector", title: PROVISIONAL.withSector, render: (r) => fmt(r.withSector), align: "right", width: 90 },
-    withActors: { key: "withActors", title: PROVISIONAL.withActors, render: (r) => fmt(r.withActors), align: "right", width: 90 },
-    specialization: number("specialization", COLUMNS.specialization, (r) => fmtDecimal(r.specialization), rules, 106),
+    theme: { key: "theme", width: 90, title: <Header column={COLUMNS.theme} rules={rules} />, render: (r) => <Clamp text={r.themeName} style={{ fontSize: 12 }} /> },
+    products: number("products", COLUMNS.products, (r) => fmt(r.products), rules, 68),
+    fwci: number("fwci", COLUMNS.fwci, (r) => fmtDecimal(r.fwci), rules, 42),
+    strong: number("strong", COLUMNS.strong, (r) => (typeof r.classified === "number" ? <span style={{ whiteSpace: "nowrap" }}>{PROVISIONAL.strongOf(r.strong, r.classified)}</span> : DASH), rules, 58),
+    demand: number("demand", COLUMNS.demand, (r) => (typeof r.convDocs === "number" ? <span style={{ fontSize: 12 }}>{PROVISIONAL.documents(r.convDocs)}</span> : DASH), rules, 88),
+    mentions: number("mentions", COLUMNS.mentions, (r) => <Mentions row={r} />, rules, 92),
+    low: number("low", COLUMNS.low, (r) => fmt(r.low), rules, 76),
+    withSector: { key: "withSector", title: PROVISIONAL.withSector, render: (r) => fmt(r.withSector), align: "right", width: 74 },
+    withActors: { key: "withActors", title: PROVISIONAL.withActors, render: (r) => fmt(r.withActors), align: "right", width: 74 },
+    specialization: number("specialization", COLUMNS.specialization, (r) => fmtDecimal(r.specialization), rules, 90),
   };
   return keys.map((k) => all[k]);
 }
 
-/** Column «Estado en la regla» of the complete lists: why an item is not in the top 10. */
-export function statusColumn(belowReason = "") {
+/**
+ * The cell that names a row. When the item is in the graph it is a button, so the graph can be focused from the keyboard. The label of
+ * an item left out of the top 10 by the cap of its theme goes under the name.
+ */
+export function nameColumn(column, focus, capText) {
+  const { isName, card, below, render, ...rest } = column;
   return {
-    key: "status", title: PROVISIONAL.status, width: 170,
-    render: (r) => (
-      <span style={{ fontSize: 12 }}>
-        {r.cappedOut ? PROVISIONAL.cappedOut : r.passes ? PROVISIONAL.passes : r.reason ? reasonText(r.reason) : belowReason}
-      </span>
-    ),
+    ...rest,
+    render: (r) => {
+      const main = (
+        <>
+          {render(r)}
+          {below?.(r)}
+        </>
+      );
+      let named = main;
+      if (focus?.ids.has(r.id)) {
+        named = <button type="button" data-testid="focus-row" aria-pressed={focus.selected === r.id} style={PLAIN_BUTTON} onClick={() => focus.toggle(r.id)}>{main}</button>;
+      } else if (card) {
+        named = <span tabIndex={0} style={{ display: "block" }}>{main}</span>;
+      }
+      return (
+        <>
+          {card ? <AxisCard axis={r}>{named}</AxisCard> : named}
+          {r.cappedOut && capText ? (
+            <span data-testid="capped-out" style={{ display: "block", fontSize: 11, lineHeight: 1.3, fontStyle: "italic" }}>{capText}</span>
+          ) : null}
+        </>
+      );
+    },
   };
 }
 
 /**
- * A ranking with its button «Ver lista completa»: the top 10 first and, on demand, every item ordered by the same rules.
+ * A ranking with the button of its complete list: the top 10 first and, on demand, every item that meets the criteria, ordered by the
+ * same rules (D-315). A click on a row of an item of the graph focuses the graph on it.
  *
  * @param {Object[]} top
- * @param {Object[]} full
+ * @param {Object[]} [full] - Without it there is no button (tab 5: all the themes are in view).
  * @param {Object[]} columns
- * @param {Object} [status] - Extra column of the complete list.
- * @param {Object[]} [fullColumns] - More columns of the complete list.
+ * @param {{ selected: string|null, toggle: Function, ids: Set<string> }} [focus]
+ * @param {number} [cap] - Cap of items per theme of the list.
+ * @param {string} [buttonText] - Text of the button, with `{n_cumplen}` or `{n}`.
+ * @param {boolean} [axisHelp] - The (i) of the button, whose text speaks of axes.
+ * @param {Object} [expandable] - Of the table of Ant Design.
  * @param {string} testId
  */
-export default function RankingTable({ top, full, columns, status, fullColumns = [], testId }) {
+export default function RankingTable({ top, full, columns, focus, cap, buttonText = SHOW_ALL, axisHelp = true, expandable, testId }) {
   const [showFull, setShowFull] = useState(false);
   const rows = showFull ? full : top;
-  const shown = showFull ? [...columns, ...fullColumns, ...(status ? [status] : [])] : columns;
-  const width = shown.reduce((n, c) => n + (c.width || 120), 0);
+  const capText = cap ? fill(CAPPED_OUT, { rules: { tope: cap } }) : "";
+  const shown = columns.map((c) => (c.isName ? nameColumn(c, focus, capText) : c));
+  const width = shown.reduce((n, c) => n + (c.width || 120), expandable ? EXPAND_WIDTH : 0);
+
+  /* The buttons of a cell (and the content of their popovers) keep their own click. */
+  const onRow = (r) => {
+    if (!focus?.ids.has(r.id)) return {};
+    return {
+      onClick: (event) => {
+        if (!event.currentTarget.contains(event.target) || event.target.closest("button, a")) return;
+        focus.toggle(r.id);
+      },
+      style: { cursor: "pointer", background: focus.selected === r.id ? TILE_COLORS.background : undefined },
+    };
+  };
+
   return (
     <div data-testid={testId}>
       {rows.length ? (
-        <Table
-          size="small"
-          tableLayout="fixed"
-          pagination={false}
-          rowKey="key"
-          columns={shown}
-          dataSource={rows}
-          scroll={showFull ? { x: width, y: FULL_LIST_HEIGHT } : { x: width }}
-          virtual={false}
-        />
+        <ConfigProvider theme={COMPACT_THEME}>
+          <Table
+            size="small"
+            tableLayout="fixed"
+            pagination={false}
+            rowKey="key"
+            columns={shown}
+            dataSource={rows}
+            onRow={onRow}
+            expandable={expandable ? { columnWidth: EXPAND_WIDTH, ...expandable } : undefined}
+            scroll={showFull ? { x: width, y: FULL_LIST_HEIGHT } : { x: width }}
+            virtual={false}
+          />
+        </ConfigProvider>
       ) : (
         <Typography.Paragraph type="secondary">{PROVISIONAL.emptyList}</Typography.Paragraph>
       )}
-      {full.length ? (
-        <Button size="small" style={{ marginTop: 8 }} aria-expanded={showFull} onClick={() => setShowFull((s) => !s)}>
-          {showFull ? PROVISIONAL.showTop : `${PROVISIONAL.showFull} (${fmt(full.length)})`}
-        </Button>
+      {full?.length ? (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8 }}>
+          <Button size="small" aria-expanded={showFull} onClick={() => setShowFull((s) => !s)} style={{ height: "auto", whiteSpace: "normal" }}>
+            {showFull ? SHOW_TOP : fill(buttonText, { n_cumplen: full.length, n: full.length })}
+          </Button>
+          {axisHelp ? <FilterHelp label={PROVISIONAL.showAllHelpLabel} ariaLabel={PROVISIONAL.showAllHelpLabel}>{SHOW_ALL_HELP}</FilterHelp> : null}
+        </span>
       ) : null}
     </div>
   );

@@ -1,5 +1,5 @@
 /**
- * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v1 (draft of 30 Nov 2026,
+ * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v5 (draft of 1 Dec 2026,
  * pending the review of Luis). They are copied as they are; `{key}` is filled with `fill()` and stays visible when there is no value.
  * The block PROVISIONAL has the texts that the file does not give.
  */
@@ -56,9 +56,9 @@ export const TABS = [
   {
     key: "p5",
     label: "Articulación entre áreas",
-    title: "Dónde articular salud, ciencias de la vida, ciencias físicas, sociales, humanidades y artes",
+    title: "Dónde articular las grandes áreas del conocimiento",
     description:
-      "Para cada tema transversal, cuántos grupos de cada gran área producen en él. Un tema con grupos de muchas áreas, repartidos de forma pareja, es candidato a articulación interdisciplinaria; uno con una sola área dominante, a abrirse a otras. Se muestran los {n_temas} temas.",
+      "Para cada tema transversal, cuántos grupos de cada gran área del conocimiento (ciencias médicas y de la salud, naturales, ingeniería y tecnología, agrícolas, sociales y humanidades, según la clasificación de la OCDE) producen en él. Un tema con grupos de muchas áreas, repartidos de forma pareja, es candidato a articulación interdisciplinaria; uno con una sola área dominante, a abrirse a otras. Se muestran los {n_temas} temas.",
   },
   {
     key: "p6",
@@ -124,7 +124,30 @@ export const GRAPH_HELP =
   "Cada cuadro es un ítem del ránking, con su número. Cada círculo es un grupo de investigación de la UdeA con al menos {rules.min_productos_vinculo} productos en ese ítem; su color indica la gran área del grupo. Una línea une un grupo con cada ítem en el que produce. Se dibujan como máximo {rules.max_grupos_item} grupos por ítem, los de más productos; \"+N grupos más\" indica cuántos grupos del ítem no se dibujan.";
 export const LEGEND_ITEM = "Cuadro: ítem del ránking";
 export const LEGEND_BRIDGE = "Borde grueso: grupo puente (produce en dos o más ítems del ránking)";
-export const LEGEND_RING = "Anillo: colaboración internacional (al menos el {rules.umbral_internacional} % de sus productos en el ítem tiene coautoría con instituciones de otros países)";
+export const LEGEND_AREAS = "Colores (grandes áreas OCDE)";
+export const LEGEND_INTERNATIONAL = "Línea destacada: colaboración internacional del grupo en ese ítem (al menos el {rules.umbral_internacional} % de sus productos en el ítem tiene coautoría con instituciones de otros países)";
+export const GRAPH_FOCUS_HELP = "Haga clic en un ítem o en una fila para ver solo sus grupos. Clic de nuevo, o en el fondo, para volver a la vista completa.";
+
+/* Broad OECD areas, in the order of 23: [name in the data, label]. */
+export const AREAS = [
+  ["Ciencias Médicas y de la Salud", "Ciencias médicas y de la salud"],
+  ["Ciencias Naturales", "Ciencias naturales"],
+  ["Ingeniería y Tecnología", "Ingeniería y tecnología"],
+  ["Ciencias Agrícolas", "Ciencias agrícolas"],
+  ["Ciencias Sociales", "Ciencias sociales"],
+  ["Humanidades", "Humanidades (incluye artes)"],
+];
+export const areaLabel = (area) => AREAS.find(([key]) => key === area)?.[1] ?? area;
+
+/* Labels of the card of an axis (23, §2 ter); its title is the whole name of the axis. */
+export const AXIS_CARD = { document: "Documento · nivel", code: "Código", location: "Ubicación en el documento", theme: "Tema transversal" };
+
+/* Buttons and label of the complete list (23, §2 bis). */
+export const SHOW_ALL = "Ver todos los ejes que cumplen los criterios ({n_cumplen})";
+export const SHOW_ALL_SUBFIELDS = "Ver todos los subcampos ({n})";
+export const SHOW_TOP = "Ver los diez primeros";
+export const SHOW_ALL_HELP = "Cada fila es un eje temático de un documento de política. La lista muestra todos los ejes que cumplen los criterios, ordenados con las mismas reglas del top 10.";
+export const CAPPED_OUT = "Fuera del top por el tope de {rules.tope} ejes por tema";
 export const MORE_GROUPS = "+{n} grupos más";
 
 export const NOTICES = {
@@ -154,7 +177,7 @@ export const METHOD_NOTES = [
   "Subregiones. Estimadas por la mención de una subregión o un municipio de Antioquia en el título; cubren una parte pequeña de la producción.",
   "Sectores. Tipo de organización de las instituciones coautoras según el clasificador del observatorio.",
   "Grupos. Grupos de investigación de la UdeA con su gran área OCDE. Solo una parte de los productos con eje tiene un grupo UdeA identificado, por lo que los grafos no muestran toda la producción.",
-  "Límite de la clasificación. {texto_limite_candidatura}",
+  "Límite de la clasificación. Las obras se evaluaron para un eje solo si alguno de sus tres tópicos de OpenAlex estaba en la lista de tópicos del eje. Una prueba en 30 ejes, juzgada por el mismo panel de IA, halló obras pertinentes sin evaluar en ejes de distintos tamaños. Por eso el número de productos puede estar por debajo y la lista de demandas sin producción visible es provisional. {texto_limite_candidatura_extra}",
   "Reglas configurables. Los umbrales y pesos de estas notas pueden revisarse; los valores vigentes se muestran aquí tal como los usa el tablero.",
 ];
 
@@ -162,13 +185,8 @@ export const METHOD_NOTES = [
 export const PROVISIONAL = {
   eyebrow: "Atlas UdeA · Tablero de agendas",
   mockTag: "Datos simulados (maqueta)",
-  showFull: "Ver lista completa",
-  showTop: "Ver los diez primeros",
-  status: "Estado en la regla",
-  passes: "Cumple",
-  cappedOut: "Cumple; fuera por el tope del tema",
-  belowMinP2: "Menos de {rules.min_p2} productos",
-  notRecognised: "Fuera de los reconocidos",
+  showAllHelpLabel: "Ayuda de la lista completa",
+  areaProducts: "Productos por gran área del conocimiento",
   documents: (n) => (n === 1 ? "1 documento" : `${n} documentos`),
   strongOf: (strong, classified) => `${strong} de ${classified}`,
   subfield: "Subcampo",
@@ -190,6 +208,5 @@ export const PROVISIONAL = {
   graphLabel: (title) => `Grafo de grupos: ${title}`,
   graphProducts: (n) => `${n.toLocaleString("es-CO")} productos`,
   graphInternational: (n) => `${n.toLocaleString("es-CO")} con coautoría internacional`,
-  areaLegend: "Color: gran área OCDE del grupo",
   columnHelp: (label) => `Ayuda de la columna ${label}`,
 };
