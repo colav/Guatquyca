@@ -9,7 +9,7 @@ import path from "path";
 
 import { SECTOR_KEYS, buildMockView, mockFilterOptions, mockFilterPatch } from "../../lib/observatories/agendas/view";
 import { layoutGroupGraph, legibility } from "../../lib/observatories/agendas/graphLayout";
-import { METHOD_NOTES, NOTICES, fill } from "../../app/observatories/atlas-udea/agendas/components/agendaTexts";
+import { METHOD_NOTES, NOTICES, documentName, fill } from "../../app/observatories/atlas-udea/agendas/components/agendaTexts";
 
 const GRAPH_WIDTHS = [603, 530];
 const FILE = path.join(__dirname, "..", "..", "mock-data", "observatories", "atlas-udea-agendas.json");
@@ -44,9 +44,10 @@ test.describe("test data", () => {
     expect(view.p1.full.filter((r) => r.cappedOut)).toHaveLength(39);
     expect(view.p5).toHaveLength(14);
     expect(view.p5.filter((r) => r.single).map((r) => r.id)).toEqual(["SME"]);
-    /* [mock] Tab 6: at least one product with the sector. */
-    expect(SECTOR_KEYS.map((k) => view.p6[k].full.length)).toEqual([203, 168, 194, 158]);
-    for (const k of SECTOR_KEYS) expect(view.p6[k].full.every((r) => r.withSector > 0)).toBe(true);
+    /* D-318: tab 6 needs `min_productos_sector` products with the sector, and the top 10 meets it. */
+    expect(dataset.rules.min_productos_sector).toBe(5);
+    expect(SECTOR_KEYS.map((k) => view.p6[k].full.length)).toEqual([131, 73, 112, 74]);
+    for (const k of SECTOR_KEYS) expect([...view.p6[k].top, ...view.p6[k].full].every((r) => r.withSector >= 5)).toBe(true);
     const caps = [[view.p1.top, 2], [view.p3.gaps.top, 3], [view.p3.demandsMid.top, 3]];
     for (const [rows, cap] of caps) {
       const count = {};
@@ -60,6 +61,11 @@ test.describe("test data", () => {
     const { demanda_min: min, demanda_max: max } = dataset.rules;
     expect(demandsMid.full.every((r) => r.products >= min && r.products < max)).toBe(true);
     expect(demandsLow.flatMap((g) => g.rows).every((r) => r.products < min)).toBe(true);
+  });
+
+  test("D-318: every document of the data has its visible name", () => {
+    const shown = [...new Set(Object.values(dataset.axes).map((a) => documentName(a.doc)))].sort();
+    expect(shown).toEqual(["CONPES 4069", "CONPES 4144", "Marco UNESCO ECA 2025", "Misión de Sabios", "OCDE STI Outlook 2025", "PDD Antioquia", "PDD Medellín", "Plan Decenal CTI Medellín"]);
   });
 
   test("D-317: short name, code and place of each axis; the two changes and the code of Misión de sabios", () => {

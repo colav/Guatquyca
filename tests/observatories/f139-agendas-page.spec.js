@@ -1,9 +1,11 @@
 /*
  * F139: minimal tests of the page of the board «Agendas y capacidades» (load, change of tab, «Ver lista completa» and notices).
  * [mock] They need the dev server of Luis on 3000 (D-100), running from the folder that has this board, and the local test data. They
- * are skipped when nothing listens or when the server does not have the route. Updated by F140, F140b and F140c.
+ * are skipped when nothing listens or when the server does not have the route. Updated by F140, F140b, F140c and F141.
  */
 import { test, expect } from "@playwright/test";
+
+import { documentName } from "../../app/observatories/atlas-udea/agendas/components/agendaTexts";
 
 const ROUTE = "/observatories/atlas-udea/agendas";
 
@@ -65,11 +67,21 @@ test("the complete list only has the axes that meet the criteria and goes back t
   await expect(ranking.getByTestId("capped-out")).toHaveCount(39);
   await expect(ranking.getByTestId("capped-out").first()).toHaveText("Fuera del top por el tope de 2 ejes por tema");
   await expect(ranking).not.toContainText("Estado en la regla");
+  /* D-318: «Top 10» has the number of the top 10 and of the graph; it is empty for the rest. */
+  await expect(ranking.locator("thead th").nth(1)).toHaveText("Top 10");
+  const numbers = await ranking.locator("tbody tr.ant-table-row td:nth-child(2)").allTextContents();
+  expect(numbers.filter(Boolean)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+  const left = ranking.locator("tbody tr.ant-table-row").filter({ has: page.getByTestId("capped-out") });
+  expect((await left.locator("td:nth-child(2)").allTextContents()).every((t) => t === "")).toBe(true);
+  await expect(ranking).not.toContainText("PDD dptal");
   await expect(page.getByRole("switch")).toHaveCount(0);
   await ranking.getByRole("button", { name: "Ver los diez primeros" }).click();
   await expect(ranking.getByTestId("axis-name")).toHaveCount(10);
   await page.getByRole("tab", { name: "Subcampos reconocidos" }).click();
-  await expect(page.getByRole("button", { name: "Ver todos los subcampos (18)" })).toBeVisible();
+  await expect(ranking.locator("thead")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ver todos los subcampos reconocidos (18)" })).toBeVisible();
+  await page.getByTestId("ranking-p4").getByRole("button", { name: "Ayuda de la lista completa" }).focus();
+  await expect(page.getByRole("tooltip").filter({ hasText: "en categoría líder, consolidado o en consolidación" })).toBeVisible();
 });
 
 test("a click on a row or a square focuses the graph; another click or the background goes back (D-314)", async ({ page }) => {
@@ -121,7 +133,7 @@ test("the card of an axis opens with the pointer, the keyboard and the square of
   await expect(name).toHaveText(axis.shortName);
   const card = page.getByTestId("axis-card").filter({ visible: true });
   const check = async () => {
-    for (const text of [axis.name, `${axis.doc} · ${axis.level}`, axis.code, "Ubicación en el documento", data.themes[axis.theme]]) {
+    for (const text of [axis.name, `${documentName(axis.doc)} · ${axis.level}`, axis.code, "Ubicación en el documento", data.themes[axis.theme]]) {
       await expect(card).toContainText(text);
     }
   };
