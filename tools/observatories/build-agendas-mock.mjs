@@ -1,15 +1,18 @@
 /*
  * [mock] Builds the provisional data of the board «Agendas y capacidades» (F139) from the CSV files of the backend runs B187 (all the
  * lists, graphs and filters) and B181 (the table of mentions by subregion). It is NOT the contract: the real bundle is defined by 02.
- * It applies on top of B187 the theme changes of D-312 and applies again the cap per theme to the lists that have one.
+ * It applies on top of B187 the theme changes of D-312 and applies again the cap per theme to the lists that have one. Each axis also takes its
+ * short name (B188, with the two changes of D-317; the axes of «Misión de sabios» carry their code) and its place in the document, from
+ * the column «Meta/Reto/programa/estrategia (2)» of the sheet «Tablero 1» of Tableros_thesaurus_6.xlsx (F140c).
  *
- *   node tools/observatories/build-agendas-mock.mjs <folder with the folders b181 and b187>
+ *   node tools/observatories/build-agendas-mock.mjs <folder with the folders b181, b187 and b188> <Tableros_thesaurus_6.xlsx>
  *
  * It writes mock-data/observatories/atlas-udea-agendas.json (git ignores mock-data/).
  */
 import { promises as fs } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { inflateRawSync } from "zlib";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = path.join(ROOT, "mock-data", "observatories", "atlas-udea-agendas.json");
@@ -51,8 +54,52 @@ function parseCsv(text) {
   return body.map((r) => Object.fromEntries(head.map((k, i) => [k, r[i]])));
 }
 
-const source = process.argv[2];
-if (!source) throw new Error("Usage: node tools/observatories/build-agendas-mock.mjs <folder with b181 and b187>");
+/* Minimal reader of one sheet of an .xlsx (a zip of XML files): rows as { column letter: text }. */
+function unzip(buffer) {
+  const end = buffer.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const files = {};
+  let at = buffer.readUInt32LE(end + 16);
+  for (let i = 0; i < buffer.readUInt16LE(end + 10); i++) {
+    const method = buffer.readUInt16LE(at + 10);
+    const size = buffer.readUInt32LE(at + 20);
+    const nameLength = buffer.readUInt16LE(at + 28);
+    const local = buffer.readUInt32LE(at + 42);
+    const name = buffer.toString("utf8", at + 46, at + 46 + nameLength);
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    files[name] = () => {
+      const data = buffer.subarray(start, start + size);
+      return (method === 8 ? inflateRawSync(data) : data).toString("utf8");
+    };
+    at += 46 + nameLength + buffer.readUInt16LE(at + 30) + buffer.readUInt16LE(at + 32);
+  }
+  return files;
+}
+
+const ENTITIES = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
+const decode = (t) => t.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) =>
+  (e[0] === "#" ? String.fromCodePoint(Number(e[1] === "x" ? `0${e.slice(1)}` : e.slice(1))) : ENTITIES[e] ?? m));
+const xmlText = (xml) => decode([...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => m[1]).join(""));
+
+function readSheet(buffer, sheetName) {
+  const files = unzip(buffer);
+  const shared = [...(files["xl/sharedStrings.xml"]?.() ?? "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => xmlText(m[1]));
+  const sheet = [...files["xl/workbook.xml"]().matchAll(/<sheet\s[^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)].find((m) => m[1] === sheetName);
+  if (!sheet) throw new Error(`The workbook does not have the sheet «${sheetName}».`);
+  const relation = [...files["xl/_rels/workbook.xml.rels"]().matchAll(/<Relationship\s[^>]*>/g)].map((m) => m[0]).find((r) => r.includes(`Id="${sheet[2]}"`));
+  const target = relation.match(/Target="([^"]+)"/)[1].replace(/^\/?(xl\/)?/, "");
+  return [...files[`xl/${target}`]().matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map((row) => {
+    const cells = {};
+    for (const [, column, attributes, body = ""] of row[1].matchAll(/<c\s+r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const value = body.match(/<v>([\s\S]*?)<\/v>/)?.[1];
+      if (/t="s"/.test(attributes)) cells[column] = shared[Number(value)];
+      else cells[column] = /t="inlineStr"/.test(attributes) ? xmlText(body) : decode(value ?? "");
+    }
+    return cells;
+  });
+}
+
+const [source, workbook] = process.argv.slice(2);
+if (!source || !workbook) throw new Error("Usage: node tools/observatories/build-agendas-mock.mjs <folder with b181, b187 and b188> <Tableros_thesaurus_6.xlsx>");
 const read = async (folder, name) => parseCsv(await fs.readFile(path.join(source, folder, name), "utf8"));
 const b187 = (name) => read("b187", name);
 const num = (v) => (v === "" || v === undefined ? null : Number(v));
@@ -217,6 +264,41 @@ const dataset = {
   filters: filterResults,
 };
 if (Object.keys(axes).length !== 246) throw new Error(`Expected 246 axes, got ${Object.keys(axes).length}.`);
+
+/* Short name, code and place in the document of each axis. */
+const SHORT_NAME_CHANGES = {
+  "CON|D-B13": "Inclusión en la CTI de grupos excluidos y con discapacidad",
+  "ECA|ECA-02": "Principios y objetivos del Marco UNESCO",
+};
+const shortNames = new Map((await read("b188", "nombres_cortos_246.csv")).map((r) => [r.eje_id, r.nombre_corto]));
+const [header, ...terms] = readSheet(await fs.readFile(workbook), "Tablero 1");
+const columnOf = (title) => {
+  const found = Object.keys(header).find((k) => header[k].trim() === title);
+  if (!found) throw new Error(`The sheet does not have the column «${title}».`);
+  return found;
+};
+const KEY = columnOf("Clave");
+const PLACE = columnOf("Meta/Reto/programa/estrategia (2)");
+/* The sheet has one row per term: the places of an axis are the same in all of them. */
+const places = new Map();
+for (const r of terms) {
+  if (!r[KEY] || !r[PLACE]) continue;
+  if (!places.has(r[KEY])) places.set(r[KEY], new Set());
+  places.get(r[KEY]).add(r[PLACE].trim());
+}
+let withoutPlace = 0;
+let severalPlaces = 0;
+for (const [id, a] of Object.entries(axes)) {
+  const short = SHORT_NAME_CHANGES[id] ?? shortNames.get(id);
+  if (!short) throw new Error(`The axis ${id} does not have a short name.`);
+  a.code = id.split("|")[1];
+  a.shortName = id.startsWith("MIS|") ? `${a.code} · ${short}` : short;
+  const own = [...(places.get(id) ?? [])];
+  a.location = own.join("; ");
+  if (!own.length) withoutPlace++;
+  if (own.length > 1) severalPlaces++;
+}
+console.log(`short names: ${Object.keys(axes).length}; axes without place in the document: ${withoutPlace}; with more than one text: ${severalPlaces}`);
 
 await fs.mkdir(path.dirname(OUT), { recursive: true });
 await fs.writeFile(OUT, JSON.stringify(dataset), "utf8");
