@@ -11,7 +11,9 @@ import FilterHelp from "@/app/observatories/components/FilterHelp";
 import { TILE_COLORS } from "@/lib/observatories/palette";
 
 /* Texts */
-import { CAPPED_OUT, COLUMNS, PROVISIONAL, SHOW_ALL, SHOW_ALL_HELP, SHOW_TOP, fill } from "./agendaTexts";
+import {
+  CAPPED_OUT, COLUMNS, PROVISIONAL, SHOW_ALL, SHOW_ALL_HELP, SHOW_ALL_HELP_LABEL, SHOW_TOP, TOP_COLUMN, documentName, fill,
+} from "./agendaTexts";
 
 /* UI Library Components */
 import { Button, ConfigProvider, Popover, Table, Tooltip, Typography } from "antd";
@@ -19,6 +21,7 @@ import { Button, ConfigProvider, Popover, Table, Tooltip, Typography } from "ant
 /* Constants */
 const FULL_LIST_HEIGHT = 520;
 const EXPAND_WIDTH = 32;
+const TOP_WIDTH = 40;
 /* Compact tables (F140): the width they free goes to the graph. */
 const COMPACT_THEME = { components: { Table: { cellPaddingBlockSM: 5, cellPaddingInlineSM: 5, cellFontSizeSM: 13 } } };
 const DASH = PROVISIONAL.noData;
@@ -89,7 +92,7 @@ export function axisColumns(keys, rules) {
     axis: {
       key: "axis", width: 164, isName: true, card: true, title: <Header column={COLUMNS.axis} rules={rules} />,
       render: (r) => <span data-testid="axis-name" data-axis={r.id} style={{ ...TWO_LINES, fontSize: 12.5 }}>{shortName(r)}</span>,
-      below: (r) => <Typography.Text type="secondary" style={DOC_LINES}>{r.doc} · {r.level}</Typography.Text>,
+      below: (r) => <Typography.Text type="secondary" style={DOC_LINES}>{documentName(r.doc)} · {r.level}</Typography.Text>,
     },
     theme: { key: "theme", width: 90, title: <Header column={COLUMNS.theme} rules={rules} />, render: (r) => <Clamp text={r.themeName} style={{ fontSize: 12 }} /> },
     products: number("products", COLUMNS.products, (r) => fmt(r.products), rules, 68),
@@ -138,9 +141,19 @@ export function nameColumn(column, focus, capText) {
   };
 }
 
+/* The column «Top 10» of the complete list takes its width from the column that names the row, so the list does not get wider. */
+function withTopColumn(columns, top) {
+  const numbers = new Map(top.map((r) => [r.key, r.rank]));
+  const column = { key: "topRank", title: <span style={{ fontSize: 12 }}>{TOP_COLUMN}</span>, width: TOP_WIDTH, align: "right", render: (r) => numbers.get(r.key) ?? "" };
+  const out = columns.map((c) => (c.isName ? { ...c, width: c.width - TOP_WIDTH } : c));
+  out.splice(1, 0, column);
+  return out;
+}
+
 /**
  * A ranking with the button of its complete list: the top 10 first and, on demand, every item that meets the criteria, ordered by the
- * same rules (D-315). A click on a row of an item of the graph focuses the graph on it.
+ * same rules (D-315). The complete list adds the column «Top 10»: the number of the item in the top 10 and in the graph (D-318). A click
+ * on a row of an item of the graph focuses the graph on it.
  *
  * @param {Object[]} top
  * @param {Object[]} [full] - Without it there is no button (tab 5: all the themes are in view).
@@ -148,15 +161,16 @@ export function nameColumn(column, focus, capText) {
  * @param {{ selected: string|null, toggle: Function, ids: Set<string> }} [focus]
  * @param {number} [cap] - Cap of items per theme of the list.
  * @param {string} [buttonText] - Text of the button, with `{n_cumplen}` or `{n}`.
- * @param {boolean} [axisHelp] - The (i) of the button, whose text speaks of axes.
+ * @param {string} [helpText] - Text of the (i) of the button.
  * @param {Object} [expandable] - Of the table of Ant Design.
  * @param {string} testId
  */
-export default function RankingTable({ top, full, columns, focus, cap, buttonText = SHOW_ALL, axisHelp = true, expandable, testId }) {
+export default function RankingTable({ top, full, columns, focus, cap, buttonText = SHOW_ALL, helpText = SHOW_ALL_HELP, expandable, testId }) {
   const [showFull, setShowFull] = useState(false);
   const rows = showFull ? full : top;
   const capText = cap ? fill(CAPPED_OUT, { rules: { tope: cap } }) : "";
-  const shown = columns.map((c) => (c.isName ? nameColumn(c, focus, capText) : c));
+  const listed = showFull ? withTopColumn(columns, top) : columns;
+  const shown = listed.map((c) => (c.isName ? nameColumn(c, focus, capText) : c));
   const width = shown.reduce((n, c) => n + (c.width || 120), expandable ? EXPAND_WIDTH : 0);
 
   /* The buttons of a cell (and the content of their popovers) keep their own click. */
@@ -196,7 +210,7 @@ export default function RankingTable({ top, full, columns, focus, cap, buttonTex
           <Button size="small" aria-expanded={showFull} onClick={() => setShowFull((s) => !s)} style={{ height: "auto", whiteSpace: "normal" }}>
             {showFull ? SHOW_TOP : fill(buttonText, { n_cumplen: full.length, n: full.length })}
           </Button>
-          {axisHelp ? <FilterHelp label={PROVISIONAL.showAllHelpLabel} ariaLabel={PROVISIONAL.showAllHelpLabel}>{SHOW_ALL_HELP}</FilterHelp> : null}
+          <FilterHelp label={SHOW_ALL_HELP_LABEL} ariaLabel={SHOW_ALL_HELP_LABEL}>{helpText}</FilterHelp>
         </span>
       ) : null}
     </div>

@@ -1,5 +1,5 @@
 /**
- * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v5 (draft of 1 Dec 2026,
+ * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v6 (draft of 1 Dec 2026,
  * pending the review of Luis). They are copied as they are; `{key}` is filled with `fill()` and stays visible when there is no value.
  * The block PROVISIONAL has the texts that the file does not give.
  */
@@ -144,10 +144,29 @@ export const AXIS_CARD = { document: "Documento · nivel", code: "Código", loca
 
 /* Buttons and label of the complete list (23, §2 bis). */
 export const SHOW_ALL = "Ver todos los ejes que cumplen los criterios ({n_cumplen})";
-export const SHOW_ALL_SUBFIELDS = "Ver todos los subcampos ({n})";
+export const SHOW_ALL_SUBFIELDS = "Ver todos los subcampos reconocidos ({n})";
+export const SHOW_ALL_SUBFIELDS_HELP = "La lista muestra todos los subcampos en categoría líder, consolidado o en consolidación, en el mismo orden del top 10.";
+export const TOP_COLUMN = "Top 10";
 export const SHOW_TOP = "Ver los diez primeros";
 export const SHOW_ALL_HELP = "Cada fila es un eje temático de un documento de política. La lista muestra todos los ejes que cumplen los criterios, ordenados con las mismas reglas del top 10.";
 export const CAPPED_OUT = "Fuera del top por el tope de {rules.tope} ejes por tema";
+
+/* Additional texts of the interface (23, §2 quáter). */
+export const AREA_PRODUCTS = "Productos por gran área del conocimiento";
+export const SHOW_ALL_HELP_LABEL = "Ayuda de la lista completa";
+
+/* Names of the documents as they are shown (23, §2 ter), by the label of the data. */
+const DOCUMENT_NAMES = {
+  "PDD mpal Medellín": "PDD Medellín",
+  "Plan Decenal CTI Medellín 2024-2033": "Plan Decenal CTI Medellín",
+  "PDD dptal Antioquia": "PDD Antioquia",
+  "CONPES 4069": "CONPES 4069",
+  "CONPES 4144": "CONPES 4144",
+  "Misión de sabios 2019": "Misión de Sabios",
+  "OECD STI Outlook 2025": "OCDE STI Outlook 2025",
+  "Marco UNESCO de Educación Cultural y Artística 2025": "Marco UNESCO ECA 2025",
+};
+export const documentName = (doc) => DOCUMENT_NAMES[doc] ?? doc;
 export const MORE_GROUPS = "+{n} grupos más";
 
 export const NOTICES = {
@@ -161,7 +180,7 @@ export const HOW_TO = [
   "Elija una pestaña según la pregunta: dónde coinciden agendas y fortalezas (1), dónde es fuerte la UdeA en Antioquia (2), qué piden las agendas que la UdeA aún no investiga con fuerza (3), en qué subcampos es reconocida (4), dónde articular áreas (5) o con qué sectores colabora (6).",
   "Use los filtros para ver una unidad académica, una subunidad o un centro. Las listas se recalculan con su producción.",
   "Lea el ránking junto con el grafo: muestra qué grupos producen en cada ítem y cuáles conectan varios ítems.",
-  "Pulse «Ver lista completa» para ver todos los ejes ordenados con las mismas reglas, no solo los diez primeros.",
+  "Pulse «Ver todos los ejes que cumplen los criterios» para ver, además de los diez primeros, todos los ejes que cumplen las reglas de la pestaña, en el mismo orden.",
   "Pase el cursor sobre los botones (i) para saber cómo se calcula cada columna, y consulte las notas metodológicas al final.",
 ];
 
@@ -185,8 +204,6 @@ export const METHOD_NOTES = [
 export const PROVISIONAL = {
   eyebrow: "Atlas UdeA · Tablero de agendas",
   mockTag: "Datos simulados (maqueta)",
-  showAllHelpLabel: "Ayuda de la lista completa",
-  areaProducts: "Productos por gran área del conocimiento",
   documents: (n) => (n === 1 ? "1 documento" : `${n} documentos`),
   strongOf: (strong, classified) => `${strong} de ${classified}`,
   subfield: "Subcampo",

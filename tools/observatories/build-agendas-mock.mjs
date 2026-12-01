@@ -20,7 +20,7 @@ const OUT = path.join(ROOT, "mock-data", "observatories", "atlas-udea-agendas.js
 /* D-304, D-309, D-311: provisional rules. In the real bundle they travel in `rules` (D-313). */
 const RULES = {
   tope_p1: 2, tope_p3: 3, min_p1: 300, min_p2: 100, min_productos_filtro: 20, min_productos_topico: 5, x_convergencia: 20,
-  min_productos_convergencia: 20, subcampos_universo: 50, min_productos_vinculo: 5, max_grupos_item: 15, umbral_internacional: 30,
+  min_productos_convergencia: 20, subcampos_universo: 50, min_productos_vinculo: 5, min_productos_sector: 5, max_grupos_item: 15, umbral_internacional: 30,
   min_productos_brecha: 20, min_topicos_brecha: 3, max_fuertes_brecha: 10, max_fwci_brecha: 1.2, max_productos_brecha: 150,
   demanda_min: 20, demanda_max: 50, ventana_productos: "2010–2026", ventana_categorias: "2010–2025",
   w_volumen: 0.4, w_fortaleza: 0.35, w_impacto: 0.25, w_cap_p1: 0.75, w_conv_p1: 0.25, w_vol_p2: 0.4, w_fort_p2: 0.3, w_imp_p2: 0.3,

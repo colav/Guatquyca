@@ -1,7 +1,7 @@
 "use client";
 
 /* Texts */
-import { AXIS_CARD, PROVISIONAL } from "./agendaTexts";
+import { AXIS_CARD, PROVISIONAL, documentName } from "./agendaTexts";
 
 /* UI Library Components */
 import { Popover } from "antd";
@@ -11,7 +11,7 @@ export const shortName = (axis) => axis.shortName || axis.name;
 
 function CardContent({ axis }) {
   const rows = [
-    [AXIS_CARD.document, `${axis.doc} · ${axis.level}`],
+    [AXIS_CARD.document, `${documentName(axis.doc)} · ${axis.level}`],
     [AXIS_CARD.code, axis.code],
     [AXIS_CARD.location, axis.location],
     [AXIS_CARD.theme, axis.themeName],

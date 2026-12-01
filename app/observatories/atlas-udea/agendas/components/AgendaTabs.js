@@ -12,8 +12,8 @@ import FilterHelp from "@/app/observatories/components/FilterHelp";
 
 /* Texts */
 import {
-  AREAS, COLUMNS, DEMANDS_LOW_NOTE, DEMANDS_LOW_TITLE, DEMANDS_MID_RULE, DEMANDS_MID_TITLE, DEMANDS_NOTE, DEMANDS_TITLE, GAPS_DESCRIPTION,
-  GAPS_TITLE, GRAPH_HELP, GRAPH_TITLE, NOTICES, PROVISIONAL, SECTOR_TABS, SHOW_ALL_SUBFIELDS, SINGLE_THEME_ROW, TABS, fill,
+  AREAS, AREA_PRODUCTS, COLUMNS, DEMANDS_LOW_NOTE, DEMANDS_LOW_TITLE, DEMANDS_MID_RULE, DEMANDS_MID_TITLE, DEMANDS_NOTE, DEMANDS_TITLE, GAPS_DESCRIPTION,
+  GAPS_TITLE, GRAPH_HELP, GRAPH_TITLE, NOTICES, PROVISIONAL, SECTOR_TABS, SHOW_ALL_SUBFIELDS, SHOW_ALL_SUBFIELDS_HELP, SINGLE_THEME_ROW, TABS, fill,
 } from "./agendaTexts";
 
 /* UI Library Components */
@@ -136,8 +136,7 @@ function Subfields({ view, rules, graph }) {
         <ChartCard title={title}>
           <Typography.Paragraph style={{ fontSize: 13 }}>{fill(description, { rules })}</Typography.Paragraph>
           {view.filtered && !view.p4.full.length ? <Notice text={fill(NOTICES.empty, { rules })} /> : null}
-          {/* The text of the (i) of the button speaks of axes: this tab does not have it. */}
-          <RankingTable testId="ranking-p4" top={view.p4.top} full={view.p4.full} columns={columns} focus={focus} buttonText={SHOW_ALL_SUBFIELDS} axisHelp={false} />
+          <RankingTable testId="ranking-p4" top={view.p4.top} full={view.p4.full} columns={columns} focus={focus} buttonText={SHOW_ALL_SUBFIELDS} helpText={SHOW_ALL_SUBFIELDS_HELP} />
         </ChartCard>
       )}
     </WithGraph>
@@ -191,7 +190,7 @@ function ThemeAreas({ row }) {
   const products = Object.fromEntries(row.areas);
   return (
     <div data-testid="theme-areas" style={{ fontSize: 12 }}>
-      <Typography.Text strong style={{ fontSize: 12 }}>{PROVISIONAL.areaProducts}</Typography.Text>
+      <Typography.Text strong style={{ fontSize: 12 }}>{AREA_PRODUCTS}</Typography.Text>
       <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
         {AREAS.map(([area, label]) => <li key={area}>{label}: {fmt(products[area])}</li>)}
       </ul>
