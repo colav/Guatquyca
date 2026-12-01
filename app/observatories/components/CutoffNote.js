@@ -24,12 +24,14 @@ export const CUTOFF_FOOTER = "Datos consultados en octubre de 2026.";
  *
  * @param {string[]} [notes] - Notes of the board, in order (without the last one).
  * @param {1|2|3} [board] - Board that uses the box: it picks its sources.
+ * @param {boolean} [showCut] - False: only the notes, without the call to /cut nor the last note (F139: board with test data).
  */
-export default function CutoffNote({ notes = [], board }) {
+export default function CutoffNote({ notes = [], board, showCut = true }) {
   const [text, setText] = useState(CUTOFF_FOOTER);
   const [sources, setSources] = useState([]);
 
   useEffect(() => {
+    if (!showCut) return undefined;
     const controller = new AbortController();
     getCutoff(OBSERVATORY_SLUG, { signal: controller.signal })
       .then((cut) => {
@@ -40,7 +42,7 @@ export default function CutoffNote({ notes = [], board }) {
         /* The fixed text stays: the footer is not worth an error message. */
       });
     return () => controller.abort();
-  }, [board]);
+  }, [board, showCut]);
 
   return (
     <Alert
@@ -50,7 +52,7 @@ export default function CutoffNote({ notes = [], board }) {
       style={{ marginTop: 16 }}
       message="Notas metodológicas"
       description={<ol style={{ margin: 0, paddingLeft: 18 }}>{notes.map((n) => <li key={n.slice(0, 40)}>{n}</li>)}
-          {sources.length ? (
+          {!showCut ? null : sources.length ? (
             <li key="sources" data-testid="cut-sources">
               Fuentes y fechas de corte:
               <ul style={{ margin: 0, paddingLeft: 18 }}>{sources.map((s) => <li key={s.slice(0, 40)}>{s}</li>)}</ul>
