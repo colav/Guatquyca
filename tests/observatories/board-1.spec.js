@@ -20,11 +20,11 @@ test("the home lists the Atlas UdeA observatory", async ({ page }) => {
   await expect(page.getByText("Atlas de las ciencias, las tecnologías, las humanidades y las artes de la Universidad de Antioquia")).toBeVisible();
 });
 
-test("the cover has three tabs, loads the first board and keeps the filters of each board apart", async ({ page }) => {
+test("the cover has four tabs, loads the first board and keeps the filters of each board apart", async ({ page }) => {
   await page.goto("/observatories/atlas-udea?source=mock");
   const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveText(["Masa crítica temática", "Colaboración, redes y hélices", "Capacidades de base UdeA"]);
-  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(tabs).toHaveText(["Agendas y capacidades", "Masa crítica temática", "Colaboración, redes y hélices", "Capacidades de base UdeA"]);
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("Tablero 1")).toHaveCount(0);
   await expect(page.getByText("Datos de prueba · métrica de liderazgo")).toBeVisible({ timeout: 60000 });
   await page.goto("/observatories/atlas-udea/board-1?doc=CONPES%204144");

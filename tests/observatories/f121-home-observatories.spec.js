@@ -23,7 +23,8 @@ test.beforeAll(async () => {
 });
 
 test("the names of the links are the names of the tabs", () => {
-  expect(BOARD_TABS.map((t) => [t.label, t.href])).toEqual(LINKS.map((l) => [l[1], l[2]]));
+  /* F139: the first tab, «Agendas y capacidades», has no link in the home yet (its texts are not approved). */
+  expect(BOARD_TABS.slice(1).map((t) => [t.label, t.href])).toEqual(LINKS.map((l) => [l[1], l[2]]));
 });
 
 test("the home has the new texts and no old text", async ({ page }) => {
