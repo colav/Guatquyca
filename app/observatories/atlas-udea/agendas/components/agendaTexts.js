@@ -1,5 +1,5 @@
 /**
- * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v7 (draft of 1 Dec 2026,
+ * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v8 (draft of 1 Dec 2026,
  * pending the review of Luis). They are copied as they are; `{key}` is filled with `fill()` and stays visible when there is no value.
  * The block PROVISIONAL has the texts that the file does not give.
  */
