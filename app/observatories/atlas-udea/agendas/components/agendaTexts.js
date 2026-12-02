@@ -1,5 +1,5 @@
 /**
- * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v6 (draft of 1 Dec 2026,
+ * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v7 (draft of 1 Dec 2026,
  * pending the review of Luis). They are copied as they are; `{key}` is filled with `fill()` and stays visible when there is no value.
  * The block PROVISIONAL has the texts that the file does not give.
  */
@@ -80,7 +80,7 @@ export const COLUMNS = {
   },
   demand: {
     label: "Lo demandan también",
-    help: "Otros documentos de política con un eje que comparte al menos el {rules.x_convergencia} % de los productos de este eje. Cuantos más documentos y niveles, más convergente es la demanda.",
+    help: "Otros documentos de política con un eje que comparte al menos el {rules.x_convergencia} % de los productos de este eje. Cuantos más documentos y niveles, más convergente es la demanda. «—» indica que el eje tiene menos de {rules.min_productos_convergencia} productos y la convergencia no se calcula.",
   },
   mentions: {
     label: "Menciones subregionales",

@@ -14,7 +14,8 @@ import TagRow from "@/app/observatories/components/TagRow";
 import { useUrlFilters } from "@/app/observatories/components/useUrlFilters";
 
 /* lib */
-import { loadAgendas } from "@/lib/observatories/agendas/source";
+import { longDate } from "@/lib/observatories/cutSources";
+import { MOCK_SOURCE, loadAgendas } from "@/lib/observatories/agendas/source";
 import { FILTER_KINDS, NO_FILTERS, SECTOR_KEYS } from "@/lib/observatories/agendas/view";
 
 /* Texts */
@@ -36,22 +37,23 @@ const sameFilters = (a, b) => FILTER_KINDS.every((k) => a[k] === b[k]);
 const URL_CONFIG = { defaults: NO_FILTERS, parse: parseFilters, serialize: serializeFilters, same: sameFilters, debounceMs: 300 };
 
 /**
- * Board «Agendas y capacidades» (F139, D-304, D-313). [mock] mock-up with test data: it only talks to
- * `lib/observatories/agendas`, so the real bundle replaces that module without touching these components.
+ * Board «Agendas y capacidades» (F139, F142, D-304, D-313). It reads the bundle of quyca and calculates the lists in the browser;
+ * `?source=mock` reads the local test data instead (not shown in the interface). It only talks to `lib/observatories/agendas`.
  */
 export default function AgendasBoard() {
   const [state, setState] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const source = useSearchParams().get("source") === MOCK_SOURCE ? MOCK_SOURCE : "api";
 
   useEffect(() => {
     const controller = new AbortController();
-    loadAgendas({ signal: controller.signal })
+    loadAgendas({ signal: controller.signal, source })
       .then((source) => setState({ status: "ready", source }))
       .catch((error) => {
         if (error.name !== "AbortError") setState({ status: "error", error });
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [source, attempt]);
 
   const retry = () => {
     setState({ status: "loading" });
@@ -82,7 +84,12 @@ function AgendasContent({ source }) {
   const [tab, setTab] = useState(TABS.some((t) => t.key === wanted) ? wanted : TABS[0].key);
   const [sector, setSector] = useState(SECTOR_KEYS[0]);
 
-  const view = useMemo(() => ({ ...source.view(applied), groups: dataset.groups }), [source, dataset, applied]);
+  /* `calcMs`: what the calculation of the filters took, for the tests of speed (F142). */
+  const view = useMemo(() => {
+    const started = performance.now();
+    const calculated = source.view(applied);
+    return { ...calculated, groups: dataset.groups, mock, calcMs: Math.round(performance.now() - started) };
+  }, [source, dataset, applied, mock]);
   const selectFilter = useCallback((kind, value) => update(source.filterPatch(kind, value)), [source, update]);
   const changeTab = (key) => {
     setTab(key);
@@ -91,10 +98,11 @@ function AgendasContent({ source }) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const noteValues = { rules, ...dataset.meta };
+  /* The note of the limit of the candidacy has its own text (23 note 12); without it the key goes out of the sentence. */
+  const noteValues = { rules, ...dataset.meta, fecha_corte: longDate(dataset.meta.fecha_corte) || dataset.meta.fecha_corte };
 
   return (
-    <div>
+    <div data-testid="agendas-board" data-calc-ms={view.calcMs} data-download-ms={source.timing?.download} data-engine-ms={source.timing?.calculation}>
       <header style={{ marginBottom: 16 }}>
         <Typography.Text type="secondary">{PROVISIONAL.eyebrow}</Typography.Text>
         <Typography.Title level={2} style={{ marginTop: 4 }}>{TITLE}</Typography.Title>
@@ -113,7 +121,7 @@ function AgendasContent({ source }) {
 
       <FiltersBar options={options} filters={draft} onSelect={selectFilter} onReset={reset} rules={rules} mock={mock} />
 
-      {view.selection ? (
+      {mock && view.selection ? (
         <Alert type="warning" showIcon data-testid="mock-filtered" style={{ marginBottom: 12 }} message={PROVISIONAL.mockFiltered(view.selection.name, view.selection.products)} />
       ) : null}
 
@@ -129,8 +137,8 @@ function AgendasContent({ source }) {
         }))}
       />
 
-      {/* The test data has no date of cut: the real one of the other boards is not asked for. */}
-      <CutoffNote notes={METHOD_NOTES.map((n) => fill(n, noteValues))} showCut={!mock} />
+      {/* The test data has no date of cut: the real one is not asked for. */}
+      <CutoffNote board={4} notes={METHOD_NOTES.map((n) => fill(n, noteValues).replace(/\s*\{texto_limite_candidatura_extra\}/, ""))} showCut={!mock} />
     </div>
   );
 }

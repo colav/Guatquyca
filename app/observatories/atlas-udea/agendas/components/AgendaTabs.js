@@ -42,7 +42,7 @@ function WithGraph({ graph, names, cards, view, rules, title, children }) {
           {graph && graph.items.length ? (
             <GroupGraph graph={graph} groups={view.groups} names={names} cards={cards} rules={rules} title={title} selected={selected} onSelect={toggle} />
           ) : (
-            <Typography.Paragraph type="secondary" data-testid="no-graph">{view.filtered ? PROVISIONAL.mockNoGraph : PROVISIONAL.emptyList}</Typography.Paragraph>
+            <Typography.Paragraph type="secondary" data-testid="no-graph">{view.mock && view.filtered ? PROVISIONAL.mockNoGraph : PROVISIONAL.emptyList}</Typography.Paragraph>
           )}
         </ChartCard>
       </Col>
@@ -173,7 +173,7 @@ function Articulation({ view, rules, graph, nThemes }) {
           <Typography.Paragraph style={{ fontSize: 13 }}>{fill(description, { rules, n_temas: nThemes })}</Typography.Paragraph>
           {rows ? (
             <>
-              <Notice text={PROVISIONAL.mockTab5} testId="mock-tab5" />
+              {view.mock ? <Notice text={PROVISIONAL.mockTab5} testId="mock-tab5" /> : null}
               <RankingTable testId="ranking-p5" top={rows} columns={columns} focus={focus} expandable={expandable} />
             </>
           ) : (
