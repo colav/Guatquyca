@@ -8,11 +8,15 @@ import ChartCard from "@/app/observatories/components/ChartCard";
 import { shortName } from "./AxisCard";
 import GroupGraph from "./GroupGraph";
 import RankingTable, { Clamp, axisColumns, fmt, fmtDecimal, nameColumn } from "./RankingTable";
+import CategoryMark from "@/app/observatories/components/CategoryMark";
 import FilterHelp from "@/app/observatories/components/FilterHelp";
+
+/* lib */
+import { CATEGORY_LABELS } from "@/lib/observatories/capacity/constants";
 
 /* Texts */
 import {
-  AREAS, AREA_PRODUCTS, COLUMNS, DEMANDS_LOW_NOTE, DEMANDS_LOW_TITLE, DEMANDS_MID_RULE, DEMANDS_MID_TITLE, DEMANDS_NOTE, DEMANDS_TITLE, GAPS_DESCRIPTION,
+  AREAS, AREA_PRODUCTS, COLUMNS, DEMANDS_FILTER_NOTE, DEMANDS_LOW_NOTE, DEMANDS_LOW_TITLE, DEMANDS_MID_RULE, DEMANDS_MID_TITLE, DEMANDS_NOTE, DEMANDS_TITLE, GAPS_DESCRIPTION,
   GAPS_TITLE, GRAPH_HELP, GRAPH_TITLE, NOTICES, PROVISIONAL, SECTOR_TABS, SHOW_ALL_SUBFIELDS, SHOW_ALL_SUBFIELDS_HELP, SINGLE_THEME_ROW, TABS, fill,
 } from "./agendaTexts";
 
@@ -90,6 +94,7 @@ function Gaps({ view, rules, graph }) {
       </WithGraph>
       {/* No graph in this block (D-311 e). */}
       <ChartCard title={DEMANDS_TITLE} style={{ marginTop: 12, height: "auto" }}>
+        {view.filtered && demandsMid ? <Typography.Paragraph type="secondary" data-testid="demands-filter-note" style={{ fontSize: 13 }}>{DEMANDS_FILTER_NOTE}</Typography.Paragraph> : null}
         <Alert type="warning" showIcon message={DEMANDS_NOTE} data-testid="demands-note" style={{ marginBottom: 12 }} />
         {demandsMid ? (
           <>
@@ -116,6 +121,19 @@ function Gaps({ view, rules, graph }) {
   );
 }
 
+/** Category of capacity with the Spanish label and the mark of the board 1 (F146c): the internal value is never shown. */
+function CategoryCell({ category }) {
+  /* The test data (?source=mock) already has its category in Spanish; the real data has the internal value of the board 1. */
+  const label = CATEGORY_LABELS[category] ?? category;
+  if (!label) return PROVISIONAL.noData;
+  return (
+    <span data-testid="category-cell" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+      <CategoryMark category={category} size={12} />
+      {label.charAt(0).toUpperCase() + label.slice(1)}
+    </span>
+  );
+}
+
 function Subfields({ view, rules, graph }) {
   const { title, description } = tabText("p4");
   const columns = [
@@ -125,7 +143,7 @@ function Subfields({ view, rules, graph }) {
     {
       key: "category", width: 104,
       title: <span>{COLUMNS.category.label} <FilterHelp label={COLUMNS.category.label} ariaLabel={PROVISIONAL.columnHelp(COLUMNS.category.label)}>{COLUMNS.category.help}</FilterHelp></span>,
-      render: (r) => (r.category ? r.category.charAt(0).toUpperCase() + r.category.slice(1) : PROVISIONAL.noData),
+      render: (r) => <CategoryCell category={r.category} />,
     },
     { key: "products", title: COLUMNS.products.label, width: 72, align: "right", render: (r) => fmt(r.products) },
     { key: "fwci", title: COLUMNS.fwci.label, width: 48, align: "right", render: (r) => fmtDecimal(r.fwci) },

@@ -1,5 +1,5 @@
 /**
- * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v8 (draft of 1 Dec 2026,
+ * Texts of the board «Agendas y capacidades». Source: `contexto\23_textos_tablero_agendas.md`, version v13 (draft of 1 Dec 2026,
  * pending the review of Luis). They are copied as they are; `{key}` is filled with `fill()` and stays visible when there is no value.
  * The block PROVISIONAL has the texts that the file does not give.
  */
@@ -107,6 +107,8 @@ export const GAPS_DESCRIPTION =
 export const DEMANDS_TITLE = "Demandas sin producción visible en la UdeA";
 export const DEMANDS_NOTE =
   "Estos ejes casi no tienen producción asociada en la UdeA. Puede ser una ausencia real de investigación o un tema que nuestra clasificación no capta. Requieren revisión experta antes de tomar decisiones.";
+/* Under the title of the demands when a filter is on (23 v9, D-322): this section does not change with the filters. */
+export const DEMANDS_FILTER_NOTE = "Esta sección muestra lo que la UdeA en su conjunto casi no produce; no cambia con los filtros.";
 export const DEMANDS_MID_TITLE = "Entre {rules.demanda_min} y {rules.demanda_max} productos";
 export const DEMANDS_MID_RULE = "Ordenada por convergencia (número de documentos que piden el tema), como máximo {rules.tope_p3} por tema.";
 export const DEMANDS_LOW_TITLE = "Menos de {rules.demanda_min} productos";
@@ -185,10 +187,9 @@ export const HOW_TO = [
 ];
 
 export const METHOD_NOTES = [
-  "Fuente y corte. Producción de la UdeA en ImpactU (artículos, libros y capítulos), {rules.ventana_productos}, con corte al {fecha_corte}. Las categorías de capacidad usan la ventana {rules.ventana_categorias}. Los datos de los años más recientes pueden estar incompletos.",
+  "Universo. Producción de la UdeA en ImpactU (artículos, libros y capítulos), {rules.ventana_productos}. Las categorías de capacidad usan la ventana {rules.ventana_categorias}. Los datos de los años más recientes pueden estar incompletos.",
   "Ejes temáticos. {n_ejes} ejes de ocho documentos de política: PDD de Medellín y Plan Decenal de CTI de Medellín (local), PDD de Antioquia (departamental), CONPES 4069, CONPES 4144 y Misión de Sabios (nacional), OCDE STI Outlook 2025 y Marco UNESCO de Educación Cultural y Artística 2025 (internacional).",
-  "Producción de cada eje. Las obras se asociaron a cada eje con un procedimiento automático (búsqueda semántica sobre los tópicos de OpenAlex y un panel de modelos de lenguaje) y se cuentan solo las asociaciones de confianza alta y media. No hay validación humana completa de estas asociaciones.",
-  "Temas transversales. Los temas fueron propuestos en el boceto inicial del tablero y ajustados por el proyecto: se añadió el tema «Sistema de CTI (metaciencia y política científica)», que agrupa los ejes cuyo objeto es el funcionamiento del sistema de ciencia, tecnología e innovación. La mayoría de los ejes se asignó a un tema de forma automática (por su texto y por la producción que comparten con otros ejes); los casos que afectan a los rankings se revisaron. Algunos asuntos no tienen tema propio y sus ejes quedan en el tema más cercano o sin tema: movilidad e infraestructura vial, vivienda, turismo y gobernanza territorial.",
+  "Producción de cada eje. Las obras se asociaron a cada eje con un procedimiento automático (búsqueda semántica sobre los tópicos de OpenAlex y un panel de modelos de lenguaje) y se cuentan solo las asociaciones de confianza alta y media.",
   "Convergencia de la demanda. Para cada eje, número de otros documentos con un eje que comparte al menos el {rules.x_convergencia} % de sus productos. Se calcula para los ejes con al menos {rules.min_productos_convergencia} productos y siempre sobre toda la Universidad.",
   "Tópicos fuertes. Proporción de los tópicos del eje (con al menos {rules.min_productos_topico} productos de la UdeA) en categoría líder o consolidado frente a la institución colombiana con más citas en cada tópico. Se suaviza hacia el promedio cuando el eje tiene pocos tópicos.",
   "Puntajes. Capacidad = {rules.w_volumen} × volumen (logaritmo de productos) + {rules.w_fortaleza} × tópicos fuertes + {rules.w_impacto} × impacto (FWCI suavizado hacia 1), en puntajes estandarizados. Agendas × fortalezas = {rules.w_cap_p1} × capacidad + {rules.w_conv_p1} × convergencia. Fortaleza en Antioquia = {rules.w_vol_p2} × volumen + {rules.w_fort_p2} × tópicos fuertes + {rules.w_imp_p2} × impacto. Brecha = {rules.w_conv_p3} × convergencia + {rules.w_nivel_p3} × nivel nacional o internacional − {rules.w_cap_p3} × capacidad.",
@@ -196,8 +197,6 @@ export const METHOD_NOTES = [
   "Subregiones. Estimadas por la mención de una subregión o un municipio de Antioquia en el título; cubren una parte pequeña de la producción.",
   "Sectores. Tipo de organización de las instituciones coautoras según el clasificador del observatorio.",
   "Grupos. Grupos de investigación de la UdeA con su gran área OCDE. Solo una parte de los productos con eje tiene un grupo UdeA identificado, por lo que los grafos no muestran toda la producción.",
-  "Límite de la clasificación. Las obras se evaluaron para un eje solo si alguno de sus tres tópicos de OpenAlex estaba en la lista de tópicos del eje. Una prueba en 30 ejes, juzgada por el mismo panel de IA, halló obras pertinentes sin evaluar en ejes de distintos tamaños. Por eso el número de productos puede estar por debajo y la lista de demandas sin producción visible es provisional. {texto_limite_candidatura_extra}",
-  "Reglas configurables. Los umbrales y pesos de estas notas pueden revisarse; los valores vigentes se muestran aquí tal como los usa el tablero.",
 ];
 
 /* Provisional texts: they are not in 23 (Luis approves them). */
@@ -214,6 +213,7 @@ export const PROVISIONAL = {
   withActors: "Productos con actores",
   subregion: "Subregión",
   subregionsOf: "Menciones por subregión de",
+  total: "Total",
   noData: "—",
   mockFilters: "Maqueta: los datos simulados se calcularon con un solo filtro a la vez; al elegir uno se quitan los otros dos.",
   mockFiltered: (name, products) =>

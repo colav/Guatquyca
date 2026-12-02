@@ -23,9 +23,10 @@ test("a key without value stays visible and the numbers are written in Spanish",
 test.describe("test data", () => {
   test.skip(!dataset, "Build the test data first: node tools/observatories/build-agendas-mock.mjs <folder with b181, b187 and b188> <Tableros_thesaurus_6.xlsx>.");
 
-  test("the only keys of the notes without value are the date of cut and the limit of the candidates (B186)", () => {
+  test("the 10 notes of 23 v11 have a value for every key (D-328)", () => {
     const text = METHOD_NOTES.map((n) => fill(n, { rules: dataset.rules, ...dataset.meta })).join(" ");
-    expect(text.match(/\{[a-z0-9_.]+\}/gi)).toEqual(["{fecha_corte}", "{texto_limite_candidatura_extra}"]);
+    expect(METHOD_NOTES).toHaveLength(10);
+    expect(text.match(/\{[a-z0-9_.]+\}/gi)).toBeNull();
   });
 
   test("lists: top 10, caps per theme, the 14 themes and the four sectors", () => {

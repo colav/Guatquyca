@@ -6,6 +6,7 @@ import { useState } from "react";
 /* Components */
 import AxisCard, { shortName } from "./AxisCard";
 import FilterHelp from "@/app/observatories/components/FilterHelp";
+import { POPUP_Z_INDEX } from "@/app/observatories/components/PanelInfo";
 
 /* lib */
 import { TILE_COLORS } from "@/lib/observatories/palette";
@@ -22,6 +23,8 @@ import { Button, ConfigProvider, Popover, Table, Tooltip, Typography } from "ant
 const FULL_LIST_HEIGHT = 520;
 const EXPAND_WIDTH = 32;
 const TOP_WIDTH = 40;
+/* Fixed width of the box of subregions: the title breaks in the lines it needs and the table takes the whole width (F146e, D-332). */
+const SUBREGION_WIDTH = 420;
 /* Compact tables (F140): the width they free goes to the graph. */
 const COMPACT_THEME = { components: { Table: { cellPaddingBlockSM: 5, cellPaddingInlineSM: 5, cellFontSizeSM: 13 } } };
 const DASH = PROVISIONAL.noData;
@@ -33,12 +36,24 @@ export const fmt = (n) => (typeof n === "number" ? n.toLocaleString("es-CO") : D
 export const fmtDecimal = (n, digits = 2) =>
   typeof n === "number" ? n.toLocaleString("es-CO", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : DASH;
 
-/** Header of a column with its (i) button. */
+/**
+ * Header of a column with its (?) button. The button goes inline, glued to the last word, so it stays on the line of the text and
+ * aligned with it also when the header takes two lines (F145, D-328).
+ */
 function Header({ column, rules, label = column.label }) {
+  const words = String(label).split(" ");
+  const last = words.pop();
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, flexWrap: "wrap", justifyContent: "inherit", fontSize: 12 }}>
-      {label}
-      {column.help ? <FilterHelp label={label} ariaLabel={PROVISIONAL.columnHelp(label)}>{fill(column.help, { rules })}</FilterHelp> : null}
+    <span style={{ fontSize: 12 }}>
+      {words.length ? `${words.join(" ")} ` : null}
+      <span style={{ whiteSpace: "nowrap" }}>
+        {last}
+        {column.help ? (
+          <span style={{ display: "inline-block", marginInlineStart: 3, lineHeight: 1, verticalAlign: "-0.125em" }}>
+            <FilterHelp label={label} ariaLabel={PROVISIONAL.columnHelp(label)}>{fill(column.help, { rules })}</FilterHelp>
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }
@@ -59,14 +74,23 @@ function Mentions({ row }) {
   return (
     <Popover
       trigger="click"
-      title={`${PROVISIONAL.subregionsOf} «${row.name}»`}
+      zIndex={POPUP_Z_INDEX}
+      title={<div style={{ width: SUBREGION_WIDTH, whiteSpace: "normal", overflowWrap: "anywhere" }} data-testid="subregion-title">{`${PROVISIONAL.subregionsOf} «${row.name}»`}</div>}
       content={
-        <div style={{ width: 300 }} data-testid="subregion-table">
+        <div style={{ width: SUBREGION_WIDTH }} data-testid="subregion-table">
           <Table
             size="small"
+            tableLayout="fixed"
+            style={{ width: "100%" }}
             pagination={false}
             rowKey={(r) => r[0]}
-            dataSource={row.subregions}
+            dataSource={[...row.subregions].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "es"))}
+            summary={(rows) => (
+              <Table.Summary.Row data-testid="subregion-total">
+                <Table.Summary.Cell index={0}><strong>{PROVISIONAL.total}</strong></Table.Summary.Cell>
+                <Table.Summary.Cell index={1} align="right"><strong>{fmt(rows.reduce((n, r) => n + r[1], 0))}</strong></Table.Summary.Cell>
+              </Table.Summary.Row>
+            )}
             columns={[
               { title: PROVISIONAL.subregion, render: (r) => r[0] },
               { title: COLUMNS.products.label, render: (r) => fmt(r[1]), align: "right", width: 90 },

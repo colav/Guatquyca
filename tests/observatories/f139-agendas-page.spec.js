@@ -36,7 +36,8 @@ test("the page loads with its tab first, the sentence, the top 10 and the graph"
   await expect(page.getByTestId("agendas-headline")).toContainText("los ejes donde más coinciden las agendas públicas y las fortalezas de la UdeA son «");
   await expect(page.getByTestId("ranking-p1").getByTestId("axis-name")).toHaveCount(10);
   await expect(page.getByTestId("group-graph").getByTestId("graph-item")).toHaveCount(10);
-  await expect(page.getByTestId("method-notes")).toContainText("{fecha_corte}");
+  await expect(page.getByTestId("method-notes")).toContainText("Universo.");
+  await expect(page.getByTestId("method-notes")).not.toContainText("{");
   await expect(page.getByTestId("cut-sources")).toHaveCount(0);
   await expect(page.getByTestId("filters")).not.toContainText("Años");
   expect(errors).toEqual([]);

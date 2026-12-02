@@ -14,7 +14,6 @@ import TagRow from "@/app/observatories/components/TagRow";
 import { useUrlFilters } from "@/app/observatories/components/useUrlFilters";
 
 /* lib */
-import { longDate } from "@/lib/observatories/cutSources";
 import { MOCK_SOURCE, loadAgendas } from "@/lib/observatories/agendas/source";
 import { FILTER_KINDS, NO_FILTERS, SECTOR_KEYS } from "@/lib/observatories/agendas/view";
 
@@ -90,7 +89,9 @@ function AgendasContent({ source }) {
     const calculated = source.view(applied);
     return { ...calculated, groups: dataset.groups, mock, calcMs: Math.round(performance.now() - started) };
   }, [source, dataset, applied, mock]);
-  const selectFilter = useCallback((kind, value) => update(source.filterPatch(kind, value)), [source, update]);
+  const selectFilter = useCallback((kind, value) => update(source.filterPatch(kind, value, draft)), [source, update, draft]);
+  /* With a unit chosen, only its subunits are offered (the test data has a fixed list). */
+  const filterOptions = useMemo(() => (source.optionsFor ? source.optionsFor(draft) : options), [source, options, draft]);
   const changeTab = (key) => {
     setTab(key);
     const params = new URLSearchParams(window.location.search);
@@ -98,8 +99,8 @@ function AgendasContent({ source }) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  /* The note of the limit of the candidacy has its own text (23 note 12); without it the key goes out of the sentence. */
-  const noteValues = { rules, ...dataset.meta, fecha_corte: longDate(dataset.meta.fecha_corte) || dataset.meta.fecha_corte };
+  /* The cut dates are only in the list «Fuentes y fechas de corte» (23 v11), not in the notes. */
+  const noteValues = { rules, ...dataset.meta };
 
   return (
     <div data-testid="agendas-board" data-calc-ms={view.calcMs} data-download-ms={source.timing?.download} data-engine-ms={source.timing?.calculation}>
@@ -119,13 +120,14 @@ function AgendasContent({ source }) {
         />
       </header>
 
-      <FiltersBar options={options} filters={draft} onSelect={selectFilter} onReset={reset} rules={rules} mock={mock} />
+      <FiltersBar options={filterOptions} filters={draft} onSelect={selectFilter} onReset={reset} rules={rules} mock={mock} />
 
       {mock && view.selection ? (
         <Alert type="warning" showIcon data-testid="mock-filtered" style={{ marginBottom: 12 }} message={PROVISIONAL.mockFiltered(view.selection.name, view.selection.products)} />
       ) : null}
 
       <Tabs
+        type="card"
         activeKey={tab}
         onChange={changeTab}
         data-testid="agenda-tabs"
@@ -138,7 +140,7 @@ function AgendasContent({ source }) {
       />
 
       {/* The test data has no date of cut: the real one is not asked for. */}
-      <CutoffNote board={4} notes={METHOD_NOTES.map((n) => fill(n, noteValues).replace(/\s*\{texto_limite_candidatura_extra\}/, ""))} showCut={!mock} />
+      <CutoffNote board={4} notes={METHOD_NOTES.map((n) => fill(n, noteValues))} showCut={!mock} />
     </div>
   );
 }

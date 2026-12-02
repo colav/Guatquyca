@@ -4,6 +4,7 @@ import { Suspense } from "react";
 /* Components */
 import Loading from "@/app/loading";
 import PageContainer from "../../components/PageContainer";
+import AtlasHeading from "../components/AtlasHeading";
 import BoardTabs from "../components/BoardTabs";
 import AgendasBoard from "./components/AgendasBoard";
 
@@ -23,6 +24,7 @@ export default function AgendasPage() {
         { title: "Agendas y capacidades" },
       ]}
     >
+      <AtlasHeading />
       <BoardTabs active="agendas" />
       <Suspense fallback={<Loading height="60vh" />}>
         <AgendasBoard />

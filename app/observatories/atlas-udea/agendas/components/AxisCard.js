@@ -4,6 +4,7 @@
 import { AXIS_CARD, PROVISIONAL, documentName } from "./agendaTexts";
 
 /* UI Library Components */
+import { POPUP_Z_INDEX } from "@/app/observatories/components/PanelInfo";
 import { Popover } from "antd";
 
 /** Name of an axis as the tables, the graph and the headline write it. */
@@ -37,7 +38,7 @@ function CardContent({ axis }) {
  */
 export default function AxisCard({ axis, children }) {
   return (
-    <Popover trigger={["hover", "focus", "click"]} placement="topLeft" mouseEnterDelay={0.3} content={<CardContent axis={axis} />}>
+    <Popover trigger={["hover", "focus", "click"]} placement="topLeft" mouseEnterDelay={0.3} zIndex={POPUP_Z_INDEX} content={<CardContent axis={axis} />}>
       {children}
     </Popover>
   );

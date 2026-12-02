@@ -5,6 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 /* Components */
 import AxisCard from "./AxisCard";
+import FillHeight from "@/app/observatories/components/FillHeight";
 
 /* lib */
 import { BRIDGE_WIDTH, ITEM_SIDE, layoutGroupGraph } from "@/lib/observatories/agendas/graphLayout";
@@ -20,10 +21,9 @@ import {
 import { Typography } from "antd";
 
 /* Constants */
+/* The card of the graph has the height of the card of the table of the top 10 (F145, D-328): the drawing is out of the flow, takes what
+   the card leaves and never less than this, so the graph never changes the height of the cards. */
 const MIN_HEIGHT = 520;
-const MAX_HEIGHT = 760;
-/** Height by the number of circles: a big graph (tab 5) takes the maximum. */
-export const graphHeight = (circles) => Math.round(Math.min(MAX_HEIGHT, MIN_HEIGHT + Math.max(0, circles - 40) * 3));
 const FALLBACK_COLOR = NEUTRAL.dark;
 /* The line of a group with international collaboration in the item is dark and thick; the others are light and thin. */
 const INTERNATIONAL_LINE = { stroke: BRAND.header, strokeWidth: 2.4 };
@@ -66,7 +66,18 @@ export function GraphLegend({ rules }) {
  * @param {string|null} selected - Focused item.
  * @param {Function} onSelect - Receives the item of a click, or null for the background.
  */
-function GroupGraph({ graph, groups, names, cards, rules, title, selected, onSelect }) {
+function GroupGraph({ rules, ...props }) {
+  return (
+    <div style={{ flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <FillHeight min={MIN_HEIGHT}>{(height) => <Drawing {...props} height={height} />}</FillHeight>
+      <Typography.Paragraph type="secondary" data-testid="graph-focus-help" style={{ fontSize: 12, margin: "6px 0 0" }}>{GRAPH_FOCUS_HELP}</Typography.Paragraph>
+      <GraphLegend rules={rules} />
+    </div>
+  );
+}
+
+/** The drawing, in the height that the card leaves. */
+function Drawing({ graph, groups, names, cards, title, selected, onSelect, height }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState(null);
@@ -84,10 +95,9 @@ function GroupGraph({ graph, groups, names, cards, rules, title, selected, onSel
   const drawing = useMemo(() => {
     if (!width) return null;
     const t0 = performance.now();
-    const circles = new Set(graph.links.map((l) => l[1])).size;
-    const layout = layoutGroupGraph(graph, groups, { width, height: graphHeight(circles) });
+    const layout = layoutGroupGraph(graph, groups, { width, height });
     return { ...layout, layoutMs: Math.round(performance.now() - t0) };
-  }, [graph, groups, width]);
+  }, [graph, groups, width, height]);
 
   /* What is drawn: everything, or the groups of the focused item with all their lines. */
   const shown = useMemo(() => {
@@ -220,11 +230,9 @@ function GroupGraph({ graph, groups, names, cards, rules, title, selected, onSel
             )))}
           </svg>
         ) : (
-          <div style={{ height: MIN_HEIGHT }} />
+          <div style={{ height }} />
         )}
       </div>
-      <Typography.Paragraph type="secondary" data-testid="graph-focus-help" style={{ fontSize: 12, margin: "6px 0 0" }}>{GRAPH_FOCUS_HELP}</Typography.Paragraph>
-      <GraphLegend rules={rules} />
       {drawing && !drawing.nodes.length ? <Typography.Text type="secondary">{PROVISIONAL.emptyList}</Typography.Text> : null}
     </div>
   );
