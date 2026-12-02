@@ -1,7 +1,7 @@
 /*
  * F139: minimal tests of the page of the board «Agendas y capacidades» (load, change of tab, «Ver lista completa» and notices).
  * [mock] They need the dev server of Luis on 3000 (D-100), running from the folder that has this board, and the local test data. They
- * are skipped when nothing listens or when the server does not have the route. Updated by F140, F140b, F140c and F141.
+ * are skipped when nothing listens or when the server does not have the route. Updated by F140, F140b, F140c, F141 and F142 (they open the page with `?source=mock`).
  */
 import { test, expect } from "@playwright/test";
 
@@ -20,8 +20,9 @@ test.beforeAll(async () => {
   test.skip(!!reason, reason);
 });
 
+/* The test data are read with `?source=mock`: without it the board reads the bundle of quyca (F142). */
 async function open(page, query = "") {
-  await page.goto(`${ROUTE}${query}`);
+  await page.goto(`${ROUTE}${query ? `${query}&source=mock` : "?source=mock"}`);
   await expect(page.getByTestId("mock-tag")).toBeVisible({ timeout: 90000 });
 }
 
@@ -176,7 +177,7 @@ test("with a filter, the two notices of the gaps are told apart; «Quitar filtro
   const data = await (await page.request.get(`${ROUTE}/data`)).json();
   for (const [notice, text] of [["noEvidence", "Con este filtro no hay datos suficientes para evaluar brechas"], ["noGaps", "Con este filtro hay datos, pero ningún eje cumple los criterios de brecha."]]) {
     const unit = Object.entries(data.filters.unit).find(([, v]) => v.gapNotice === notice)[0];
-    await page.goto(`${ROUTE}?tab=p3&unit=${encodeURIComponent(unit)}`);
+    await page.goto(`${ROUTE}?tab=p3&source=mock&unit=${encodeURIComponent(unit)}`);
     await expect(page.getByTestId(`notice-${notice}`)).toContainText(text, { timeout: 60000 });
     await expect(page.getByTestId("mock-filtered")).toContainText(unit);
   }

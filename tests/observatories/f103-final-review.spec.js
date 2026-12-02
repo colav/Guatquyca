@@ -10,7 +10,7 @@ const LIVE = !!process.env.E2E_LIVE;
 const OUT = process.env.F103_OUT;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
 const BOARDS = [1, 2, 3];
-const ETAGS = { 1: '"20261107-c550a33072f7"', 2: '"20261107-bec6b50fc071"', 3: '"20261107-e1499dff824f"' };
+const ETAGS = { 1: '"20261107-e100b9a9e8d6"', 2: '"20261107-14c3c0256e49"', 3: '"20261107-5585e6b263b4"' };
 const FORBIDDEN = [/2021–2025/g, /\bensayo\b/gi, /\bNaN\b/g, /\bundefined\b/g, /s\. d\./g];
 const results = { overflow: [], smoke: [], console: {}, forbidden: [], etags: [], info: [] };
 

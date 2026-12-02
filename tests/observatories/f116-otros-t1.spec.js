@@ -14,7 +14,7 @@ test.describe("panel 9 of the T1 includes «Otros» (one run)", () => {
 
   test("ETag of B164, label from the bundle, 4.909 organizations by type, and «Otros» in the ranking", async () => {
     const res = await fetch(`${API}/observatories/atlas-udea/boards/1/bundle`, { headers: { "Accept-Encoding": "gzip" } });
-    expect(res.headers.get("etag")).toBe('"20261107-c550a33072f7"');
+    expect(res.headers.get("etag")).toBe('"20261107-e100b9a9e8d6"');
     const raw = await res.json();
     const last = raw.actor_tipos[raw.actor_tipos.length - 1];
     expect(last).toBe("Otros (archivos, museos y sin clasificar)");

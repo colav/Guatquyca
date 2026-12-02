@@ -104,7 +104,7 @@ test.describe("the new bundles (real quyca, read-only, one run)", () => {
     const etags = [];
     for (const n of [1, 2, 3]) etags.push((await fetch(`${API}/observatories/atlas-udea/boards/${n}/bundle`)).headers.get("etag").replace(/"/g, ""));
     console.log(`[live] ETags ${etags.join(" ")}`);
-    expect(etags).toEqual(["20261107-c550a33072f7", "20261107-bec6b50fc071", "20261107-e1499dff824f"]);
+    expect(etags).toEqual(["20261107-e100b9a9e8d6", "20261107-14c3c0256e49", "20261107-5585e6b263b4"]);
     b1 = await (await fetch(`${API}/observatories/atlas-udea/boards/1/bundle`)).json();
     b3 = await (await fetch(`${API}/observatories/atlas-udea/boards/3/bundle`)).json();
     for (const p of b3.P) if (p[0] === 0) p[0] = null;
