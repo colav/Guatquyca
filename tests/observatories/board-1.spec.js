@@ -24,6 +24,10 @@ test("the cover has four tabs, loads the first board and keeps the filters of ea
   await page.goto("/observatories/atlas-udea?source=mock");
   const tabs = page.getByRole("tab");
   await expect(tabs).toHaveText(["Agendas y capacidades", "Masa crítica temática", "Colaboración, redes y hélices", "Capacidades de base UdeA"]);
+  /* The Atlas opens in its first tab, «Agendas y capacidades» (F145, D-328); the first board is at /masa-critica. */
+  await expect(page).toHaveURL(/atlas-udea\/agendas/, { timeout: 60000 });
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.goto("/observatories/atlas-udea/masa-critica?source=mock");
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("Tablero 1")).toHaveCount(0);
   await expect(page.getByText("Datos de prueba · métrica de liderazgo")).toBeVisible({ timeout: 60000 });
