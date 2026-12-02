@@ -6,8 +6,8 @@
 import { test, expect } from "@playwright/test";
 
 import { computeCapacity, createDataset } from "../../lib/observatories/capacity";
-import { centerCoverageNote, CENTER_TOOLTIP } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import { realNotice } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
+import { centerCoverageNote, CENTER_TOOLTIP } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import { realNotice } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
 import { getBoardBundle, OBSERVATORY_SLUG } from "../../lib/apis/observatory.api";
 
 test.describe("download of the bundle that is cut halfway (no server)", () => {

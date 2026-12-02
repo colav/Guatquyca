@@ -7,7 +7,7 @@ import { memo, useMemo, useRef, useState } from "react";
 import { YEAR_RANGE } from "@/lib/observatories/collaboration";
 
 /* Texts */
-import { CENTER_TOOLTIP, SUBUNIT_FILTER_HELP, UNIT_FILTER_HELP, byPolicyOrder, centerCoverageNote } from "../../board-1/components/boardTexts";
+import { CENTER_TOOLTIP, SUBUNIT_FILTER_HELP, UNIT_FILTER_HELP, byPolicyOrder, centerCoverageNote } from "../../masa-critica/components/boardTexts";
 import { AXIS_FILTER_NOTE, AXIS_FILTER_NOTE_NO_PROJECTS, DOCUMENT_FILTER_HELP, SCOPE_FILTER_HELP, SCOPE_OPTIONS } from "./boardTexts";
 
 /* Components */

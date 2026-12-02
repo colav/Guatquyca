@@ -8,7 +8,7 @@
 import { test, expect } from "@playwright/test";
 
 import { CATEGORY, MIN_PRODUCTS_CLASSIFY, computeCapacity, createDataset } from "../../lib/observatories/capacity";
-import { NO_RATIO_TEXT, FIELD_RATIO_RULE, ratioTopicsText, withoutRatioNote } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { NO_RATIO_TEXT, FIELD_RATIO_RULE, ratioTopicsText, withoutRatioNote } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -164,16 +164,16 @@ test.describe("rule (b) against the real quyca (read-only)", () => {
   });
 
   test("the page explains the rule for fields and subfields and says how many have no ratio; topics show no such note", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-1?dimension=subfield");
+    await page.goto("/observatories/atlas-udea/masa-critica?dimension=subfield");
     const note = page.getByTestId("field-ratio-note");
     await expect(note).toBeVisible({ timeout: 120000 });
     const text = await note.innerText();
     console.log(`[live] note: ${text}`);
     expect(text).toContain("tiene 5 o más productos");
     expect(text).toContain("16 subcampos sin ningún tópico con 5 o más productos");
-    await page.goto("/observatories/atlas-udea/board-1?dimension=field");
+    await page.goto("/observatories/atlas-udea/masa-critica?dimension=field");
     await expect(page.getByTestId("field-ratio-note")).not.toContainText("sin ningún tópico", { timeout: 120000 });
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByTestId("snapshot-note").first()).toBeVisible({ timeout: 120000 });
     await expect(page.getByTestId("field-ratio-note")).toHaveCount(0);
   });

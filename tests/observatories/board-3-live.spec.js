@@ -83,7 +83,7 @@ test.describe("Board 3 against a real quyca (read-only)", () => {
   test("the page loads the bundle, shows the real tag, the new staff label and the footer from /cut", async ({ page }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/observatories/atlas-udea/board-3");
+    await page.goto("/observatories/atlas-udea/capacidades-de-base");
     await expect(page.getByText("Datos de ImpactU")).toBeVisible({ timeout: 120000 });
     await expect(page.getByText("Datos de prueba")).toHaveCount(0);
     await expect(page.getByText("1 · Talento investigador por nivel", { exact: false }).first()).toBeVisible();

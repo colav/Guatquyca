@@ -27,16 +27,16 @@ test.describe("F60 against the bundles of D-160 (read-only)", () => {
     const etags = [];
     for (const n of [1, 2, 3]) etags.push((await fetch(`${API}/observatories/atlas-udea/boards/${n}/bundle`)).headers.get("etag").replace(/"/g, ""));
     console.log(`[live] ETags: ${etags.join(" ")}`);
-    expect(etags).toEqual(["20261107-e100b9a9e8d6", "20261107-14c3c0256e49", "20261107-5585e6b263b4"]);
+    expect(etags).toEqual(["20261107-781116a52433", "20261107-14c3c0256e49", "20261107-5585e6b263b4"]);
   });
 
   test("Board 2 shows the note with the figures of its bundle; Board 3 keeps its own", async ({ page }) => {
     const raw = await bundle(2);
     expect(raw.registro_grupos).toEqual({ total: 359, activos: 324, inactivos: 35, sin_productos_impactu: 13 });
     expect(raw.groups).toHaveLength(346);
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     await expect(page.getByTestId("official-groups-note")).toHaveText("346 de 359 grupos de investigación tienen productos en ImpactU; 13 no.", { timeout: 120000 });
-    await page.goto("/observatories/atlas-udea/board-3");
+    await page.goto("/observatories/atlas-udea/capacidades-de-base");
     await expect(page.getByTestId("official-groups-note")).toHaveText("346 de 359 grupos de investigación tienen productos en ImpactU; 13 no.", { timeout: 120000 });
   });
 

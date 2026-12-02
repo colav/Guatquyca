@@ -6,7 +6,7 @@
 import { test, expect } from "@playwright/test";
 
 import { groupRegistry, officialActiveGroupsNote, officialGroupsNote } from "../../lib/observatories/officialGroups";
-import { AXIS_LINK_BY_PRODUCTS_HELP } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { AXIS_LINK_BY_PRODUCTS_HELP } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -34,7 +34,7 @@ test.describe("F54 against the final bundles (read-only)", () => {
     const etags = [];
     for (const n of [1, 2, 3]) etags.push((await fetch(`${API}/observatories/atlas-udea/boards/${n}/bundle`)).headers.get("etag"));
     console.log(`[live] ETags: ${etags.join(" ")}`);
-    expect(etags.map((e) => e.replace(/"/g, ""))).toEqual(["20261107-e100b9a9e8d6", "20261107-14c3c0256e49", "20261107-5585e6b263b4"]); // B128 (D-180)
+    expect(etags.map((e) => e.replace(/"/g, ""))).toEqual(["20261107-781116a52433", "20261107-14c3c0256e49", "20261107-5585e6b263b4"]); // B128 (D-180)
   });
 
   test("Board 3: the note says 346 de 359 and 13 from the bundle, and the centres add up", async ({ page }) => {

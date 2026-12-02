@@ -84,7 +84,7 @@ import {
   PROJECTS_2025_WARNING,
   methodNotes,
 } from "./boardTexts";
-import { POLICY_DOCUMENTS } from "../../board-1/components/boardTexts";
+import { POLICY_DOCUMENTS } from "../../masa-critica/components/boardTexts";
 
 /* UI Library Components */
 import { Alert, Col, Collapse, Divider, Row, Segmented, Statistic, Tag, Typography } from "antd";

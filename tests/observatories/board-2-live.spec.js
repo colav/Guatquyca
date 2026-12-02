@@ -85,7 +85,7 @@ test.describe("Board 2 against a real quyca (read-only)", () => {
   });
 
   test("the page loads the bundle, shows the real tag and the footer from /cut", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     await expect(page.getByText("Datos de ImpactU")).toBeVisible({ timeout: 120000 });
     await expect(page.getByText("Datos de prueba")).toHaveCount(0);
     await expect(page.getByText("Fuentes y fechas de corte:")).toBeVisible();
@@ -94,7 +94,7 @@ test.describe("Board 2 against a real quyca (read-only)", () => {
   });
 
   test("a filter keeps the other parameters of the URL", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-2?scope=int");
+    await page.goto("/observatories/atlas-udea/colaboracion?scope=int");
     await expect(page.getByRole("button", { name: "Limpiar filtros" })).toBeVisible({ timeout: 120000 });
     await page.getByRole("button", { name: "Limpiar filtros" }).click();
     await expect(page).not.toHaveURL(/scope=/, { timeout: 5000 });

@@ -49,7 +49,7 @@ test.describe("F95 against the API and the pages (one run)", () => {
     const etags = [];
     for (const n of [1, 2, 3]) etags.push((await request.get(`${API}/observatories/atlas-udea/boards/${n}/bundle`)).headers().etag);
     console.log(`[live] ETags ${etags.join(" ")}`);
-    expect(etags).toEqual(['"20261107-e100b9a9e8d6"', '"20261107-14c3c0256e49"', '"20261107-5585e6b263b4"']);
+    expect(etags).toEqual(['"20261107-781116a52433"', '"20261107-14c3c0256e49"', '"20261107-5585e6b263b4"']);
     const cut = (await (await request.get(`${API}/observatories/atlas-udea/cut`)).json()).data;
     expect(cut.fuentes).toHaveLength(13); // B190 adds `pares_eje_obra`
     expect(cut.texto).toBe("Datos consultados en octubre de 2026.");

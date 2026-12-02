@@ -11,13 +11,13 @@ import path from "path";
 
 import { axisTabsFor, createCollaborationDataset } from "../../lib/observatories/collaboration";
 import { POLICY_DOCUMENTS, policyRank } from "../../lib/observatories/policyDocuments";
-import { SCOPE_OPTIONS, appropriationYearNote, missionFociNote } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { SCOPE_LABELS as T1_SCOPES, byPolicyOrder } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import { SCOPE_LABELS as T3_SCOPES } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import { SCOPE_OPTIONS, appropriationYearNote, missionFociNote } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { SCOPE_LABELS as T1_SCOPES, byPolicyOrder } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import { SCOPE_LABELS as T3_SCOPES } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 import { TYPE_LABELS } from "../../lib/observatories/foundations";
 import { computeCapacity, createDataset, rankGoals, topicPredicate } from "../../lib/observatories/capacity";
 import { parseFilters, serializeFilters } from "../../lib/observatories/filters";
-import { goalRows } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { goalRows } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -172,7 +172,7 @@ test.describe("corrections of F68 against the real quyca (one run)", () => {
   test("T2 page: tooltips with the name of the series, unit and total; Ámbito; documents in order; tabs; panel 10 next to 11·12", async ({ page }) => {
     test.setTimeout(250000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     await page.getByTestId("axis-filter").waitFor({ timeout: 120000 });
     await page.waitForTimeout(3500);
     // tooltips
@@ -212,7 +212,7 @@ test.describe("corrections of F68 against the real quyca (one run)", () => {
   test("T3 page: tooltip of the panel 02, notes without fixed figures, Ámbito and documents, tile with year 0", async ({ page }) => {
     test.setTimeout(250000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/observatories/atlas-udea/board-3");
+    await page.goto("/observatories/atlas-udea/capacidades-de-base");
     await page.getByTestId("filters").waitFor({ timeout: 120000 });
     await page.waitForTimeout(3500);
     const t02 = await hover(page, "2 ·", [[0.3, 0.3], [0.5, 0.5], [0.25, 0.7], [0.7, 0.4]]);
@@ -246,7 +246,7 @@ test.describe("corrections of F68 against the real quyca (one run)", () => {
     expect(expected).toBeGreaterThan(0);
     expect(expected).toBeLessThan(all);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/observatories/atlas-udea/board-1?topic=${encodeURIComponent(`f:${field}`)}`);
+    await page.goto(`/observatories/atlas-udea/masa-critica?topic=${encodeURIComponent(`f:${field}`)}`);
     await expect(page.getByTestId("category-legend")).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(1500);
     await expect(page.locator(".obs-kpi").filter({ hasText: "productos con tópico (artículos" }).first()).toContainText(expected.toLocaleString("es-CO"));
@@ -256,7 +256,7 @@ test.describe("corrections of F68 against the real quyca (one run)", () => {
   test("T1 page: unit in the tooltips, Ámbito descriptive and documents in order", async ({ page }) => {
     test.setTimeout(250000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByTestId("category-legend")).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(3000);
     const t3 = await hover(page, "3 · Grupos", [[0.4, 0.08], [0.4, 0.12], [0.5, 0.2]]);

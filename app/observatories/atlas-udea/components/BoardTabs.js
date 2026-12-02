@@ -10,9 +10,9 @@ import { Tabs } from "antd";
 export const BOARD_TABS = [
   /* F139 (D-304, D-313): first tab; its identifier is not a number, so the boards 1 to 3 keep theirs. */
   { key: "agendas", label: "Agendas y capacidades", href: "/observatories/atlas-udea/agendas" },
-  { key: "board-1", label: "Masa crítica temática", href: "/observatories/atlas-udea/board-1" },
-  { key: "board-2", label: "Colaboración, redes y hélices", href: "/observatories/atlas-udea/board-2" },
-  { key: "board-3", label: "Capacidades de base UdeA", href: "/observatories/atlas-udea/board-3" },
+  { key: "board-1", label: "Masa crítica temática", href: "/observatories/atlas-udea/masa-critica" },
+  { key: "board-2", label: "Colaboración, redes y hélices", href: "/observatories/atlas-udea/colaboracion" },
+  { key: "board-3", label: "Capacidades de base UdeA", href: "/observatories/atlas-udea/capacidades-de-base" },
 ];
 
 /**

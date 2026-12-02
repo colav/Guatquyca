@@ -37,7 +37,7 @@ test.describe("B144 bundles (one run)", () => {
       t[n] = { etag: r.headers().etag, body: await r.json() };
     }
     console.log(`[live] ETags ${t[1].etag} ${t[2].etag} ${t[3].etag}`);
-    expect(t[1].etag).toBe('"20261107-e100b9a9e8d6"');
+    expect(t[1].etag).toBe('"20261107-781116a52433"');
     expect(t[2].etag).toBe('"20261107-14c3c0256e49"');
     expect(t[3].etag).toBe('"20261107-5585e6b263b4"');
     const b2 = t[2].body.data || t[2].body;
@@ -53,7 +53,7 @@ test.describe("B144 bundles (one run)", () => {
   });
 });
 
-import { pieNote } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import { pieNote } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 test.describe("Q-06 and Q-07 texts (no server)", () => {
   test("the note of the pie of classes has no working phrase", () => {
@@ -64,10 +64,10 @@ test.describe("Q-06 and Q-07 texts (no server)", () => {
   });
 });
 
-import * as texts1 from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import * as texts2 from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { PANEL_HELP as PANEL_HELP_T2 } from "../../app/observatories/atlas-udea/board-2/components/panelHelp";
-import * as texts3 from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import * as texts1 from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import * as texts2 from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { PANEL_HELP as PANEL_HELP_T2 } from "../../app/observatories/atlas-udea/colaboracion/components/panelHelp";
+import * as texts3 from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 /* Q-09 and Q-14: nothing the reader sees names a file, a sheet, a table, a column or says «thesaurus». */
 const FORBIDDEN = /BD_Grupos|\.xlsx|\.csv|\bCSV\b|work_authors|work_groups|work_topics|instituciones_coautoras|ListadoProyectos|Tablero\d?_data|thesaurus|consultasol|\bworks\b|Res-Finales|ClickHouse|\bhojas?\b|obs_|topicos_openalex/i;
@@ -113,7 +113,7 @@ test.describe("Q-11 note of the panel 16 (page, one run)", () => {
   test("the note says that the topic is the main one of OpenAlex v2 and why it does not match the artifact", async ({ page }) => {
     test.setTimeout(200000);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-3");
+    await page.goto("/observatories/atlas-udea/capacidades-de-base");
     const card = page.getByTestId("chart-card").filter({ hasText: "16 · Conjuntos de datos abiertos por tópico" }).first();
     await card.waitFor({ timeout: 120000 });
     /* F112 (D-253 12): the note about the artifact of Gabriel is out of the card */

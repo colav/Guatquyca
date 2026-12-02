@@ -124,7 +124,7 @@ test.describe("F93 against the bundle of B146 (one run)", () => {
   test("the page: the ranking draws, the panel says nothing about the currency and no «Nombre original»", async ({ page }) => {
     test.setTimeout(200000);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     const card = page.getByTestId("chart-card").filter({ hasText: "Entidades que financian" }).first();
     await card.waitFor({ timeout: 120000 });
     await card.scrollIntoViewIfNeeded();

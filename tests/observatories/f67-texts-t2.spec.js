@@ -5,8 +5,8 @@
  */
 import { test, expect } from "@playwright/test";
 
-import { BOARD_LEAD, HOW_TO_USE, FOOTER_TEXT, NOTES, NOTICE, realNotice } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { POLICY_DOCUMENTS } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { BOARD_LEAD, HOW_TO_USE, FOOTER_TEXT, NOTES, NOTICE, realNotice } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { POLICY_DOCUMENTS } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 

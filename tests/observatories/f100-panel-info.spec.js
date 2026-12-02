@@ -4,9 +4,9 @@
  */
 import { test, expect } from "@playwright/test";
 
-import { PANEL_HELP as HELP1 } from "../../app/observatories/atlas-udea/board-1/components/panelHelp";
-import { PANEL_HELP as HELP2 } from "../../app/observatories/atlas-udea/board-2/components/panelHelp";
-import { PANEL_HELP as HELP3 } from "../../app/observatories/atlas-udea/board-3/components/panelHelp";
+import { PANEL_HELP as HELP1 } from "../../app/observatories/atlas-udea/masa-critica/components/panelHelp";
+import { PANEL_HELP as HELP2 } from "../../app/observatories/atlas-udea/colaboracion/components/panelHelp";
+import { PANEL_HELP as HELP3 } from "../../app/observatories/atlas-udea/capacidades-de-base/components/panelHelp";
 
 const LIVE = !!process.env.E2E_LIVE;
 const BOARDS = [
