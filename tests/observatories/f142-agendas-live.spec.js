@@ -176,7 +176,8 @@ test.describe("Agendas against a real quyca (read-only)", () => {
     await page.goto(`${ROUTE}?tab=p3&unit=${encodeURIComponent(unit)}&subunit=${encodeURIComponent(dep)}`);
     await expect(page.getByTestId("ranking-demands-mid").getByTestId("axis-name")).toHaveCount(10, { timeout: 120000 });
     await expect(page.getByTestId("filter-unit")).toContainText(unit);
-    await expect(page.getByTestId("filter-subunit")).toContainText(dep);
+    /* The subunit of the URL is ignored: there is no such filter (D-339). */
+    await expect(page.getByTestId("filter-subunit")).toHaveCount(0);
     await expect(page.getByTestId("demands-filter-note")).toContainText("no cambia con los filtros");
     const shown = (testId) => page.getByTestId(testId).getByTestId("axis-name").evaluateAll((els) => els.map((e) => e.getAttribute("data-axis")));
     expect(await shown("ranking-demands-mid")).toEqual(EXPECTED.demandsMid);
