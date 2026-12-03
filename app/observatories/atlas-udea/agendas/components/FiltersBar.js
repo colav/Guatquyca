@@ -18,7 +18,7 @@ import { FILTERS_HELP, FILTER_LABELS, PROVISIONAL, RESET_LABEL, fill } from "./a
 const searchFilter = (input, option) => (option?.label ?? "").toLowerCase().includes(input.toLowerCase());
 
 /**
- * Filters of the board «Agendas y capacidades»: unit, subunit and research centre. There is no filter of period (D-304).
+ * Filters of the board «Agendas y capacidades»: unit and research centre (they combine). There is no filter of period (D-304).
  *
  * @param {Object} options - Options of each filter, by kind.
  * @param {Object} filters - Current (draft) filters.
@@ -41,7 +41,7 @@ function FiltersBar({ options, filters, onSelect, onReset, rules, mock }) {
       <FilterRows
         rows={[
           {
-            columns: "1fr 1fr 1fr",
+            columns: "1fr 1fr",
             cells: FILTER_KINDS.map((kind) => (
               <Field key={kind} label={FILTER_LABELS[kind]}>
                 <FilterSelect
