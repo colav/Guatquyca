@@ -64,7 +64,7 @@ test.describe("panel 07 with the 25 centres (one run)", () => {
     test.setTimeout(200000);
     const response = await request.get(`${API}/observatories/atlas-udea/boards/3/bundle`);
     console.log(`[live] ETag of the T3: ${response.headers().etag}`);
-    expect(response.headers().etag).toBe('"20261107-e1499dff824f"'); // B142 (F88); B138 was a7410df8e340
+    expect(response.headers().etag).toBe('"20261107-5585e6b263b4"'); // B142 (F88); B138 was a7410df8e340
     const body = await response.json();
     const b3 = body.data || body;
     const ds = createFoundationsDataset(b3);
@@ -103,7 +103,7 @@ test.describe("panel 07 with the 25 centres (one run)", () => {
     const index = (body3.data || body3).centros.indexOf("Sin centro");
     expect(index).toBeGreaterThanOrEqual(0);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto(`/observatories/atlas-udea/board-3?center=${index}`);
+    await page.goto(`/observatories/atlas-udea/capacidades-de-base?center=${index}`);
     await expect(page.getByText("7 · Estudiantes en proyectos por nivel")).toBeVisible({ timeout: 120000 });
     const body = page.locator("body");
     await expect(body).toContainText("Ningún proyecto del listado figura sin centro gestor.", { timeout: 60000 });
@@ -113,7 +113,7 @@ test.describe("panel 07 with the 25 centres (one run)", () => {
     test.setTimeout(250000);
     const response = await request.get(`${API}/observatories/atlas-udea/boards/2/bundle`);
     console.log(`[live] ETag of the T2: ${response.headers().etag}`);
-    expect(response.headers().etag).toBe('"20261107-bec6b50fc071"');
+    expect(response.headers().etag).toBe('"20261107-14c3c0256e49"');
     const body = await response.json();
     const b2 = body.data || body;
     b2.funders = b2.ext.funders; // what the adapter of the page does

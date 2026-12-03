@@ -16,8 +16,8 @@ import {
   productOptionAvailability,
 } from "../../lib/observatories/foundations";
 import { computeCollaboration, createCollaborationDataset } from "../../lib/observatories/collaboration";
-import { DIRECT_FILTERS_NOTE, fewProductsWarning, methodNotes } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
-import { PANEL_HELP } from "../../app/observatories/atlas-udea/board-3/components/panelHelp";
+import { DIRECT_FILTERS_NOTE, fewProductsWarning, methodNotes } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
+import { PANEL_HELP } from "../../app/observatories/atlas-udea/capacidades-de-base/components/panelHelp";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -110,7 +110,7 @@ test.describe("F102 against the real bundles (one run)", () => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.goto(`${BASE}/observatories/atlas-udea/board-3?${query}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/observatories/atlas-udea/capacidades-de-base?${query}`, { waitUntil: "domcontentloaded" });
       await expect(page.getByTestId("chart-card").first()).toBeVisible({ timeout: 120000 });
       await page.waitForTimeout(3500);
       const text = await page.locator("body").innerText();

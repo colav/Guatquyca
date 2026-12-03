@@ -9,9 +9,9 @@ import { test, expect } from "@playwright/test";
 import { computeCapacity, createDataset } from "../../lib/observatories/capacity";
 import { computeCollaboration, createCollaborationDataset } from "../../lib/observatories/collaboration";
 import { computeFoundations, createFoundationsDataset, DEFAULT_FOUNDATIONS_FILTERS } from "../../lib/observatories/foundations";
-import { DOCUMENT_FILTER_HELP as HELP1 } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import { DOCUMENT_FILTER_HELP as HELP2 } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { DOCUMENT_FILTER_HELP as HELP3 } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import { DOCUMENT_FILTER_HELP as HELP1 } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import { DOCUMENT_FILTER_HELP as HELP2 } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { DOCUMENT_FILTER_HELP as HELP3 } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -124,11 +124,11 @@ test.describe("document by pairs against the real quyca (one run)", () => {
     expect(computeCapacity(d1, { scope: "Departamental" }).products).toBe(14108);
     // the page: CONPES 4144 in the KPI of Board 1 and the help of the filter
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/observatories/atlas-udea/board-1?doc=CONPES+4144");
+    await page.goto("/observatories/atlas-udea/masa-critica?doc=CONPES+4144");
     await expect(page.getByTestId("category-legend")).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(2500);
     await expect(page.locator(".obs-kpi").filter({ hasText: "productos con tópico (artículos" }).first()).toContainText("1.651");
-    await page.goto("/observatories/atlas-udea/board-2?doc=CONPES+4144");
+    await page.goto("/observatories/atlas-udea/colaboracion?doc=CONPES+4144");
     await page.getByTestId("axis-filter").waitFor({ timeout: 120000 });
     await page.waitForTimeout(2500);
     await expect(page.locator(".obs-kpi").first()).toContainText("1.651");

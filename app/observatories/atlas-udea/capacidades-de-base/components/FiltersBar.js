@@ -7,13 +7,13 @@ import { memo, useMemo } from "react";
 import { ACTIVE_POLICY_DOCUMENTS, YEAR_RANGE } from "@/lib/observatories/foundations";
 
 /* Texts */
-import { CENTER_TOOLTIP, centerCoverageNote } from "../../board-1/components/boardTexts";
+import { CENTER_TOOLTIP, centerCoverageNote } from "../../masa-critica/components/boardTexts";
 import { CENTER_FILTER_HELP, DOCUMENT_FILTER_HELP, SCOPE_FILTER_HELP, SCOPE_LABELS, SUBFIELD_FILTER_HELP, SUBUNIT_FILTER_HELP, UNIT_FILTER_HELP } from "./boardTexts";
 import { OPTIONS_NOTE, onlyAvailable } from "@/lib/observatories/optionAvailability";
 import { HierarchySelect, indexTree, pruneTree } from "@/app/observatories/components/HierarchySelect";
 import { subunitOptions, unitChangePatch } from "@/lib/observatories/unitHierarchy";
 import { FilterSelect, useStableChange } from "@/app/observatories/components/FilterSelect";
-import { byPolicyOrder } from "../../board-1/components/boardTexts";
+import { byPolicyOrder } from "../../masa-critica/components/boardTexts";
 
 /* Components */
 import FilterRows from "@/app/observatories/components/FilterRows";

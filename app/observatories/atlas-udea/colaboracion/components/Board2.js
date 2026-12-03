@@ -71,7 +71,7 @@ import {
   patentsIgnoredNote,
   subregionViewNote,
 } from "./boardTexts";
-import { POLICY_DOCUMENTS } from "../../board-1/components/boardTexts";
+import { POLICY_DOCUMENTS } from "../../masa-critica/components/boardTexts";
 
 /* UI Library Components */
 import { Alert, Col, Collapse, Row, Segmented, Tag, Typography } from "antd";

@@ -5,8 +5,8 @@
  */
 import { test, expect } from "@playwright/test";
 
-import { BOARD_LEAD as LEAD2, HOW_TO_USE as HELP2 } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { BOARD_LEAD as LEAD3, HOW_TO_USE as HELP3, UNIVERSE_NOTE, methodNotes } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import { BOARD_LEAD as LEAD2, HOW_TO_USE as HELP2 } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { BOARD_LEAD as LEAD3, HOW_TO_USE as HELP3, UNIVERSE_NOTE, methodNotes } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const OUTDATED = /delimitan la producción asociada a los tópicos/;
@@ -49,7 +49,7 @@ test.describe("F119 in the page (one run)", () => {
   test("T3: the foot has the universe of products; the filters of entity say the direct rule in their help", async ({ page }) => {
     test.setTimeout(200000);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-3");
+    await page.goto("/observatories/atlas-udea/capacidades-de-base");
     const notes = page.getByTestId("method-notes");
     await notes.waitFor({ timeout: 120000 });
     await expect(notes).toContainText(UNIVERSE_NOTE);

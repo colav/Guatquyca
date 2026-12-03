@@ -33,7 +33,7 @@ test.describe("F117 panel 9 of the T1 with 50 rows (one run)", () => {
     const lines = [];
     for (const width of [1440, 1280, 768]) {
       await page.setViewportSize({ width, height: 1000 });
-      await page.goto("/observatories/atlas-udea/board-1");
+      await page.goto("/observatories/atlas-udea/masa-critica");
       const card = page.getByTestId("chart-card").filter({ hasText: /^9 · Actores/ }).first();
       await card.waitFor({ timeout: 120000 });
       await page.waitForTimeout(4000);

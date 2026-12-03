@@ -68,7 +68,7 @@ test.describe("marks and selection of categories (no server)", () => {
 });
 
 const LIVE = !!process.env.E2E_LIVE;
-const PAGE = (query = "") => `/observatories/atlas-udea/board-1?${[LIVE ? "" : "source=mock", query].filter(Boolean).join("&")}`;
+const PAGE = (query = "") => `/observatories/atlas-udea/masa-critica?${[LIVE ? "" : "source=mock", query].filter(Boolean).join("&")}`;
 const WIDTHS = [1280, 768];
 
 /* F100 (D-223): the note of the header of the panel 1 moved into its information window. */

@@ -129,7 +129,7 @@ test.describe("maps of Boards 1 and 2 (one run)", () => {
     expect(raw.depts.filter((d) => d !== "Sin asignar").every((d) => polygonNames.has(d))).toBe(true);
     expect([...raw.subregs].sort()).toEqual([...SUBREGIONS].sort());
 
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     const dep = page.getByTestId("department-map");
     await dep.waitFor({ timeout: 120000 });
     await dep.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -209,7 +209,7 @@ test.describe("maps of Boards 1 and 2 (one run)", () => {
   test("Board 1: map of subregions with the attribution; redraw with a filter; not rebuilt", async ({ page }) => {
     test.setTimeout(240000);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     const sub = page.getByTestId("subregion-map");
     await sub.waitFor({ timeout: 120000 });
     await sub.evaluate((el) => el.scrollIntoView({ block: "center" }));

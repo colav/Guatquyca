@@ -5,8 +5,8 @@
 import { test, expect } from "@playwright/test";
 
 import { sourceLines } from "../../lib/observatories/cutSources";
-import { REAL_FOOTER_TEXT as FOOT2, realNotes } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { REAL_FOOTER_TEXT as FOOT3, methodNotes, REAL_STAFF_LABEL } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import { REAL_FOOTER_TEXT as FOOT2, realNotes } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { REAL_FOOTER_TEXT as FOOT3, methodNotes, REAL_STAFF_LABEL } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const BASE = process.env.E2E_BASE_URL || "http://localhost:3000";

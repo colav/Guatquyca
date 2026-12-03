@@ -113,7 +113,7 @@ test.describe("Board 1 against a real quyca (read-only)", () => {
   });
 
   test("the confidence control goes to the URL (?pairs=all) and keeps the other parameters", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByText("Confianza de la asignación a ejes")).toBeVisible({ timeout: 120000 });
     await page.getByText("Incluir baja", { exact: true }).click();
     await expect(page).toHaveURL(/pairs=all/, { timeout: 5000 });
@@ -155,7 +155,7 @@ test.describe("Board 1 against a real quyca (read-only)", () => {
   });
 
   test("the calculator is horizontal bars: eight complete labels in order, figures that match the calculation, zeros with the world as reference", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     const chart = page.getByTestId("calculator-bars");
     await expect(chart).toBeVisible({ timeout: 120000 });
     const dataset = createDataset(raw);
@@ -197,7 +197,7 @@ test.describe("Board 1 against a real quyca (read-only)", () => {
   });
 
   test("the tooltip of the scatter has one labelled line per datum (F34)", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     const card = page.locator(".ant-card", { hasText: "Dispersión de tópicos" }).first();
     await expect(card.locator("canvas").first()).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(2000);
@@ -231,7 +231,7 @@ test.describe("Board 1 against a real quyca (read-only)", () => {
   });
 
   test("the page loads the bundle, shows the footer from /cut and no 'Datos de prueba'", async ({ page }) => {
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByText("Datos de ImpactU · capacidad frente a la institución más citada")).toBeVisible({ timeout: 120000 });
     await expect(page.getByText("Datos de prueba")).toHaveCount(0);
     await expect(page.getByText("Fuentes y fechas de corte:")).toBeVisible();

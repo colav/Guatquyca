@@ -10,8 +10,8 @@ import { test, expect } from "@playwright/test";
 
 import { computeCollaboration, createCollaborationDataset, parseCollabFilters, reconcileAxisDocument } from "../../lib/observatories/collaboration";
 import { axesOutsideDocument, computeCapacity, createDataset } from "../../lib/observatories/capacity";
-import { AXIS_FILTER_NOTE } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import { AXIS_FILTER_TOOLTIP } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { AXIS_FILTER_NOTE } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import { AXIS_FILTER_TOOLTIP } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const LIVE = !!process.env.E2E_LIVE;
 const API = process.env.E2E_API_URL || "http://localhost:8080";
@@ -117,8 +117,8 @@ test.describe("axis and document, model (no server)", () => {
 });
 
 /* ---- Real quyca ---- */
-const open2 = "/observatories/atlas-udea/board-2";
-const open1 = "/observatories/atlas-udea/board-1";
+const open2 = "/observatories/atlas-udea/colaboracion";
+const open1 = "/observatories/atlas-udea/masa-critica";
 const fmt = (n) => n.toLocaleString("es-CO");
 
 test.describe("axis and document against the real quyca (read-only, one run)", () => {
