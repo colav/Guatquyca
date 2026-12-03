@@ -8,7 +8,7 @@ import { test, expect } from "@playwright/test";
 
 import { GRAPH_MIN_EDGE, LIMITS } from "../../lib/observatories/collaboration";
 import { OFFICIAL_GROUPS, groupRegistry, officialActiveGroupsNote, officialGroupsNote } from "../../lib/observatories/officialGroups";
-import { NOTES } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
+import { NOTES } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
 
 test.describe("texts about groups (no server)", () => {
   test("the note of the list says «346 de 359» and the 13 that have no products (F54)", () => {

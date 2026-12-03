@@ -5,7 +5,7 @@
 
 /* Numbers of the notes come from the constants of the calculation, not from the text. */
 import { GRAPH_MIN_EDGE, LIMITS } from "../../../../../lib/observatories/collaboration/constants";
-import { INCOMPLETE_YEARS_NOTE } from "../../board-1/components/boardTexts";
+import { INCOMPLETE_YEARS_NOTE } from "../../masa-critica/components/boardTexts";
 import { AMOUNTS_CONVERSION_NOTE } from "../../../../../lib/observatories/projectTexts";
 
 export const BOARD_TITLE = "Colaboración, redes y hélices";

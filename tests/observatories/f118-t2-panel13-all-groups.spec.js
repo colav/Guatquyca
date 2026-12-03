@@ -27,7 +27,7 @@ test.describe("F118 panel 13 of the T2 with all the groups (one run)", () => {
     expect(Math.max(...perTab.map((r) => r.length))).toBeGreaterThan(12);
 
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     const card = page.getByTestId("chart-card").filter({ hasText: /^13 ·/ }).first();
     await card.waitFor({ timeout: 120000 });
     await page.waitForTimeout(2500);

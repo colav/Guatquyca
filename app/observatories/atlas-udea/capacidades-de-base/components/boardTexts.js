@@ -3,7 +3,7 @@
  * The state of the evidence of the Eje Temático is not named in any screen.
  */
 
-import { INCOMPLETE_YEARS_NOTE } from "../../board-1/components/boardTexts";
+import { INCOMPLETE_YEARS_NOTE } from "../../masa-critica/components/boardTexts";
 
 export const BOARD_TITLE = "Capacidades de base del sistema: talento, producción e infraestructura";
 

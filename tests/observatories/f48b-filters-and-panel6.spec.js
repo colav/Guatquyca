@@ -9,7 +9,7 @@ import { test, expect } from "@playwright/test";
 
 import { CARD_SHADOW } from "../../lib/observatories/layout";
 import { createDataset, rankGoals } from "../../lib/observatories/capacity";
-import { centerCoverageNote, CENTER_TOOLTIP, NO_PARENT_GOAL_LABEL, NO_PARENT_GOAL_TOOLTIP, goalRows } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { centerCoverageNote, CENTER_TOOLTIP, NO_PARENT_GOAL_LABEL, NO_PARENT_GOAL_TOOLTIP, goalRows } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 const axis = (id, agenda, meta) => ({ id, agenda, meta });
 

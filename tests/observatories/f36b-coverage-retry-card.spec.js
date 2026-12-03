@@ -7,9 +7,9 @@ import { test, expect } from "@playwright/test";
 
 import { createCollaborationDataset } from "../../lib/observatories/collaboration";
 import { createFoundationsDataset } from "../../lib/observatories/foundations";
-import { centerCoverageNote, CENTER_TOOLTIP } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import { linkageNote } from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
-import { realNotice } from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
+import { centerCoverageNote, CENTER_TOOLTIP } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import { linkageNote } from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
+import { realNotice } from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
 import { LOAD_ERROR_SUBTITLES } from "../../lib/observatories/data/loadError";
 
 test.describe("F36b texts and coverage (no server)", () => {

@@ -80,9 +80,9 @@ test.describe("F91 Q-18 maps take the height of the panel (one run)", () => {
   });
 });
 
-import * as texts1 from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
-import * as texts2 from "../../app/observatories/atlas-udea/board-2/components/boardTexts";
-import * as texts3 from "../../app/observatories/atlas-udea/board-3/components/boardTexts";
+import * as texts1 from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
+import * as texts2 from "../../app/observatories/atlas-udea/colaboracion/components/boardTexts";
+import * as texts3 from "../../app/observatories/atlas-udea/capacidades-de-base/components/boardTexts";
 
 /* Q-22 and Q-24: nothing visible says «ensayo», «limitaciones de datos», «provisional», «deben revisarse», «requiere revisión manual» or names Luis. */
 const WORKING = /ensayo|limitaciones de datos|provisional|debe(n)? revisarse|requiere revisi[oó]n|no hemos definido|Luis|aprueb/i;
@@ -151,7 +151,7 @@ test.describe("F91 Q-28 part A: no «Nombre original» in the tooltip (one run)"
     const b2 = body.data || body;
     expect(Object.keys(b2.ext.nombres_originales).length).toBeGreaterThan(5);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/observatories/atlas-udea/board-2");
+    await page.goto("/observatories/atlas-udea/colaboracion");
     await page.getByTestId("chart-card").filter({ hasText: "Entidades que financian" }).first().waitFor({ timeout: 120000 });
     await page.waitForTimeout(2500);
     expect(await page.locator("body").innerText()).not.toContain("Nombre original");

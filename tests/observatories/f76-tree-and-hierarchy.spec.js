@@ -134,7 +134,7 @@ test.describe("tree and unit → subunit in the page (one run)", () => {
 
   test("T1: the tree opens fast, the search finds any level, URL keys f: s: t: d: and unit → subunit", async ({ page }) => {
     test.setTimeout(240000);
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByTestId("category-legend")).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(2500);
     const topic = page.getByTestId("topic-filter");
@@ -156,7 +156,7 @@ test.describe("tree and unit → subunit in the page (one run)", () => {
     await expect(page).toHaveURL(/topic=/, { timeout: 15000 });
     console.log(`[live] T1 URL after choosing: ${page.url()}`);
     // unit → subunit: with a unit chosen, only its subunits
-    await page.goto("/observatories/atlas-udea/board-1");
+    await page.goto("/observatories/atlas-udea/masa-critica");
     await expect(page.getByTestId("category-legend")).toBeVisible({ timeout: 120000 });
     await page.waitForTimeout(2000);
     const subunit = page.getByTestId("filter-departmentIndex");

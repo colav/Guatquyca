@@ -7,7 +7,7 @@ import { test, expect } from "@playwright/test";
 
 import { axisTopicsOther, computeCapacity, createDataset, rankAxisTopics, rankGroups } from "../../lib/observatories/capacity";
 import { createCollaborationDataset, computeCollaboration } from "../../lib/observatories/collaboration";
-import { realDataWarnings } from "../../app/observatories/atlas-udea/board-1/components/boardTexts";
+import { realDataWarnings } from "../../app/observatories/atlas-udea/masa-critica/components/boardTexts";
 
 // facts: [topic, year, citations, type, quartile, access, facs, deps, centres, groups, subregions, ods, pairs, actors, record]
 const fact = (topic, year, citations, pairs, groups = [0]) => [topic, year, citations, 0, 0, 0, [0], [], [0], groups, [], [], pairs, [], 1];
