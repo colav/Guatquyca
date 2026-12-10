@@ -1,11 +1,17 @@
 /* Charts */
 import GraphChartOnHome from "../Charts/GraphCharts/GraphChartOnHome";
 
+/* lib */
+import { loadCatalog } from "@/lib/catalog/loadCatalog";
+
+/* Next */
+import Link from "next/link";
+
 /* Styles */
 import styles from "./styles.module.css";
 
 /* UI Library Components */
-import { Col, Row } from "antd";
+import { Button, Col, Row } from "antd";
 
 /**
  * OurDataSection
@@ -29,6 +35,8 @@ export default async function OurDataSection() {
   }
 
   const data = await res.json();
+  // The license is the one the catalog of /datos publishes; without it the line is not shown.
+  const { licencia } = await loadCatalog().catch(() => ({ licencia: null }));
 
   return (
     <Row
@@ -71,6 +79,23 @@ export default async function OurDataSection() {
             es posible descubrir conexiones, capacidades y colaboraciones que
             revelan el verdadero alcance de la producción académica del país.
           </p>
+          <p className={styles.description}>
+            Descarga las tablas completas o filtradas de productos, autores,
+            afiliaciones y más, en formato CSV.
+          </p>
+          <Link href="/datos" prefetch={false}>
+            <Button type="primary" size="large" className={styles.data_button}>
+              Explorar y descargar datos
+            </Button>
+          </Link>
+          {licencia && (
+            <p className={styles.license_note}>
+              Datos abiertos bajo licencia{" "}
+              <a href={licencia.url} target="_blank" rel="noopener noreferrer">
+                {licencia.nombre}
+              </a>
+            </p>
+          )}
         </div>
       </Col>
     </Row>
