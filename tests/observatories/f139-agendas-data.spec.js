@@ -99,9 +99,10 @@ test.describe("test data", () => {
   });
 
   test("filters: one at a time, no figures, and the two notices of the gaps", () => {
-    expect(mockFilterPatch("center", "X")).toEqual({ unit: "", subunit: "", center: "X" });
+    expect(mockFilterPatch("center", "X")).toEqual({ unit: "", center: "X" });
     const options = mockFilterOptions(dataset);
-    expect([options.unit.length, options.subunit.length, options.center.length]).toEqual([24, 118, 25]);
+    expect([options.unit.length, options.center.length]).toEqual([24, 25]);
+    expect(options.subunit).toBeUndefined();
     const withNotice = (notice) => Object.entries(dataset.filters.unit).find(([, v]) => v.gapNotice === notice)[0];
     for (const notice of ["noEvidence", "noGaps"]) {
       const view = buildMockView(dataset, mockFilterPatch("unit", withNotice(notice)));
@@ -111,7 +112,7 @@ test.describe("test data", () => {
       expect(view.graphs).toBeNull();
       expect(view.p1.full.every((r) => r.products === null)).toBe(true);
     }
-    expect(buildMockView(dataset, { unit: "No existe", subunit: "", center: "" }).filtered).toBe(false);
+    expect(buildMockView(dataset, { unit: "No existe", center: "" }).filtered).toBe(false);
   });
 
   test("the international collaboration marks the line, not the circle (D-314)", () => {

@@ -31,6 +31,16 @@
   font-size: 16px;
 }
 
+.data_button {
+  margin-top: 4px;
+}
+
+.license_note {
+  color: #58554bff;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
 #impact {
   color: #39658c;
   font-weight: 700;

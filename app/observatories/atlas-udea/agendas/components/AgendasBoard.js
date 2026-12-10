@@ -90,7 +90,7 @@ function AgendasContent({ source }) {
     return { ...calculated, groups: dataset.groups, mock, calcMs: Math.round(performance.now() - started) };
   }, [source, dataset, applied, mock]);
   const selectFilter = useCallback((kind, value) => update(source.filterPatch(kind, value, draft)), [source, update, draft]);
-  /* With a unit chosen, only its subunits are offered (the test data has a fixed list). */
+  /* Options of the filters (the subunit one is not shown, D-339). */
   const filterOptions = useMemo(() => (source.optionsFor ? source.optionsFor(draft) : options), [source, options, draft]);
   const changeTab = (key) => {
     setTab(key);

@@ -25,10 +25,10 @@ export const SUBTITLE =
 export const HEADLINE = "Con los filtros actuales, los ejes donde más coinciden las agendas públicas y las fortalezas de la UdeA son {eje_1}, {eje_2} y {eje_3}.";
 export const HEADLINE_EMPTY = "Con los filtros actuales no hay producción suficiente para identificar coincidencias entre agendas y fortalezas.";
 
-export const FILTER_LABELS = { unit: "Unidad académica", subunit: "Subunidad académica", center: "Centro de investigación" };
+export const FILTER_LABELS = { unit: "Unidad académica", center: "Centro de investigación" };
 export const RESET_LABEL = "Quitar filtros";
 export const FILTERS_HELP =
-  "Los filtros recalculan todas las pestañas con la producción de la unidad, subunidad o centro elegido. Al filtrar, el mínimo para que un eje entre en las listas baja a {rules.min_productos_filtro} productos y los puntajes se comparan solo entre los ejes de esa selección. La pestaña 4 (subcampos) y la convergencia entre documentos se calculan siempre sobre toda la Universidad.";
+  "Los filtros recalculan todas las pestañas con la producción de la unidad o el centro elegido. Al filtrar, el mínimo para que un eje entre en las listas baja a {rules.min_productos_filtro} productos y los puntajes se comparan solo entre los ejes de esa selección. La pestaña 4 (subcampos), la convergencia entre documentos y la sección de demandas sin producción visible se calculan siempre sobre toda la Universidad. Los filtros se pueden combinar.";
 
 export const TABS = [
   {
@@ -180,7 +180,7 @@ export const NOTICES = {
 export const HOW_TITLE = "¿Cómo usar este tablero?";
 export const HOW_TO = [
   "Elija una pestaña según la pregunta: dónde coinciden agendas y fortalezas (1), dónde es fuerte la UdeA en Antioquia (2), qué piden las agendas que la UdeA aún no investiga con fuerza (3), en qué subcampos es reconocida (4), dónde articular áreas (5) o con qué sectores colabora (6).",
-  "Use los filtros para ver una unidad académica, una subunidad o un centro. Las listas se recalculan con su producción.",
+  "Use los filtros para ver una unidad académica o un centro. Las listas se recalculan con su producción.",
   "Lea el ránking junto con el grafo: muestra qué grupos producen en cada ítem y cuáles conectan varios ítems.",
   "Pulse «Ver todos los ejes que cumplen los criterios» para ver, además de los diez primeros, todos los ejes que cumplen las reglas de la pestaña, en el mismo orden.",
   "Pase el cursor sobre los botones (i) para saber cómo se calcula cada columna, y consulte las notas metodológicas al final.",

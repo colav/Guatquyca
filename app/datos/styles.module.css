@@ -1,0 +1,24 @@
+.title {
+  margin-top: 20px;
+}
+
+.lead {
+  font-size: 15px;
+}
+
+.card {
+  height: 100%;
+}
+
+.disabled {
+  opacity: 0.6;
+}
+
+.license {
+  margin-top: 24px;
+  font-size: 13px;
+}
+
+.docs {
+  margin-top: 32px;
+}
