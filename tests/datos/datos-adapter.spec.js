@@ -251,8 +251,8 @@ test("a rejected CSV is a typed error, and no answer a network error", async () 
   expect(await openCsv("productos").catch((e) => e)).toMatchObject({ type: "red" });
 });
 
-test("the catalog 1.10.1 has eight themes, each with its title", () => {
-  expect(catalog.version).toBe("1.10.1");
+test("the catalog 1.12.2 has eight themes, each with its title", () => {
+  expect(catalog.version).toBe("1.12.2");
   expect(getThemes().map((t) => t.id)).toEqual(["productos", "personas", "afiliaciones", "fuentes", "proyectos", "patentes", "topicos", "eventos"]);
   expect(getThemes().map(titleLabel)).toEqual(["Título", "Nombre", "Nombre", "Nombre", "Título", "Título", "Tópico", "Título"]);
 });
@@ -266,7 +266,7 @@ test("the title column and the columns of a child table are not table columns", 
 });
 
 test("the related tables are the ones of the detail that the catalog lets download, if quyca agrees", () => {
-  expect(relatedTables(works).map((t) => t.tabla)).toEqual(["work_authors", "work_author_affiliations", "work_types", "work_topics"]);
+  expect(relatedTables(works).map((t) => t.tabla)).toEqual(["work_titles", "work_authors", "work_author_affiliations", "work_types", "work_topics", "work_external_ids"]);
   const served = { ...works, detalle: works.detalle.map((s) => ({ ...s, descargable: s.tabla === "work_authors" })) };
   expect(relatedTables(pruneTheme(works, served).theme).map((t) => t.tabla)).toEqual(["work_authors"]);
 });
@@ -372,12 +372,12 @@ test("an invalid value or too many values are reported and not sent", () => {
 });
 
 test("the facets of a theme go in one call, filtered or not", () => {
-  expect(facetBatches(works)).toEqual([["year_published", "oa_status", "data_sources"]]);
+  expect(facetBatches(works)).toEqual([["year_published", "impactu_type", "oa_status", "data_sources"]]);
   for (const theme of getThemes()) expect(facetBatches(theme).length).toBeLessThanOrEqual(1);
 });
 
 test("the columns and fields are always a subset of the catalog", () => {
-  expect(selectedColumns(works, "doi,apc_list_value").map((c) => c.col)).toEqual(["doi"]);
+  expect(selectedColumns(works, "doi,no_esta_en_el_catalogo").map((c) => c.col)).toEqual(["doi"]);
   expect(selectedColumns(works, "nada").every((c) => c.visible)).toBe(true);
   expect(pickFields({ doi: "a", secreto: "b" }, ["doi", "title"])).toEqual({ doi: "a" });
 });
@@ -454,6 +454,15 @@ test("D-054, D-060: selectors keep several IDs, and the variant is numbered as /
   });
 });
 
+test("F24: a list is read as one parameter per value (the API) or as one with commas (the old links)", () => {
+  const repeated = parseFilters({ oa_status: ["gold", "green"] }, works).filtros;
+  const commas = parseFilters({ oa_status: "gold,green" }, works).filtros;
+  expect(repeated).toEqual({ oa_status: ["gold", "green"] });
+  expect(commas).toEqual(repeated);
+  // A single value with a comma written as the viewer does (\\,) stays one value.
+  expect(parseFilters({ state: "Bogotá\\, D.C." }, works).filtros.state).toEqual(["Bogotá, D.C."]);
+});
+
 test("F20: the option keeps the variant that /sugerir?ids= tells", () => {
   const selector = works.columnas.find((c) => c.col === "affiliation_id").selector;
   expect(selectorOption(selector, { affiliation_id: "a1", name: "Facultad X", variante: 1 }).variant).toBe(1);
@@ -473,16 +482,16 @@ test("F17 6d: the catalog of quyca decides the facets and filters; a column that
 });
 
 test("D-057 and D-058: the empty value is a filter, the code of the base is kept and the label is read", () => {
-  const filtros = parseFilters({ oa_status: "__null__", type: "__null__", year_published__gte: "2024" }, works).filtros;
-  expect(filtros).toEqual({ oa_status: ["__null__"], type: ["__null__"], year_published__gte: "2024" });
+  const filtros = parseFilters({ oa_status: "__null__", impactu_type: "__null__", year_published__gte: "2024" }, works).filtros;
+  expect(filtros).toEqual({ oa_status: ["__null__"], impactu_type: ["__null__"], year_published__gte: "2024" });
   const oa = works.columnas.find((c) => c.col === "oa_status");
   expect(oa.valores.gold).toBe("Dorado");
   expect(oa.valores.__null__).toBe("Sin información");
   // D-061 (catalog 1.10): «Desconocido» is a label, «Tipo de producto» is a filter with facets and «Es tesis» is not.
   expect(oa.valores.unknown).toBe("Desconocido");
-  const type = works.columnas.find((c) => c.col === "type");
-  expect(type).toMatchObject({ etiqueta: "Tipo de producto", filtro: "lista", facetas: false });
-  expect(type.opciones_fijas).toHaveLength(25); // D-063: a fixed list, with no counts
+  const type = works.columnas.find((c) => c.col === "impactu_type");
+  expect(type).toMatchObject({ etiqueta: "Tipo de producto", filtro: "lista", facetas: true }); // D-065 (1.11): its own column, with facets
+  expect(type.opciones_fijas).toBeUndefined(); // D-065: the fixed list is gone, quyca counts them
   expect(type.valores.__null__).toBe("Sin información");
   expect(works.columnas.find((c) => c.col === "is_thesis")).toMatchObject({ filtro: "ninguno", facetas: false });
   const dictionary = dictionaryRows([works]).find((r) => r[1] === "oa_status");

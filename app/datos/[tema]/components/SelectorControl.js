@@ -198,7 +198,7 @@ export default function SelectorControl({ base, column, values, selected = NO_NA
   return (
     <>
       {variants.map((variant, index) => (
-        <Form.Item key={index} label={<FilterLabel text={variant.etiqueta ?? column.etiqueta} />} className={`${styles.filter} ${styles.cell}`}>
+        <Form.Item key={index} label={<FilterLabel text={variant.etiqueta ?? column.etiqueta} help={variant.nota} />} className={`${styles.filter} ${styles.cell}`}>
           <VariantSelect
             base={base}
             column={column}

@@ -18,7 +18,7 @@ export async function GET(request, { params }) {
   if (!id) return reject("Falta el id.", 400);
 
   const theme = (await loadCatalog()).themes.find((t) => t.id === params.tema);
-  if (!theme) return reject("Este tema no está disponible.", 404);
+  if (!theme) return reject("Esta tabla no está disponible.", 404);
 
   try {
     const { data = {}, detalle = {} } = await getDetail(theme.id, id, { visitor: visitorIp(request.headers) });

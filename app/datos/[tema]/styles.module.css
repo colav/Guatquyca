@@ -121,3 +121,42 @@
   color: #58554b;
   font-size: 12px;
 }
+
+.header {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title of a sortable header is a flex item: without this it does not shrink and the «…» never shows. */
+.table :global(.ant-table-column-title) {
+  min-width: 0;
+}
+
+/* Label of a filter with a (?) help button (F32): the label is cut with «…», the button always shows. */
+.filter_help_row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.help_button {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  line-height: 14px;
+  cursor: help;
+}
+
+.help_button:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}

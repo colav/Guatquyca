@@ -55,7 +55,7 @@ async function getRows(theme, filtros, paging, columns, sort, visitor) {
 export default async function Results({ theme, themes, searchParams }) {
   const { filtros, invalid } = parseFilters(searchParams, theme);
   const paging = toPaging(searchParams.page, searchParams.max);
-  const columns = selectedColumns(theme, searchParams.cols);
+  const columns = selectedColumns(theme, searchParams.fields ?? searchParams.cols);
   const sort = parseSort(searchParams.sort, theme);
   const urlParams = { ...toUrlParams(searchParams), page: String(paging.page), max: String(paging.max) };
 

@@ -2,6 +2,7 @@
 import Link from "next/link";
 
 /* Components */
+import ConnectCard from "./components/ConnectCard";
 import DataVersion from "./components/DataVersion";
 import DocsSection from "./components/DocsSection";
 import License, { cutoff } from "./components/License";
@@ -71,6 +72,7 @@ export default async function DataPage() {
             </Col>
           ))}
         </Row>
+        <ConnectCard />
         <DocsSection documentacion={documentacion} dictionary={dictionary} />
         <License licencia={licencia} documentacion={documentacion} />
       </Col>

@@ -110,14 +110,18 @@ for (const theme of catalog.temas) {
     await page.locator(".ant-drawer-close").click();
 
     // CSV: over the maximum it is explained, a large one asks to confirm, a small one downloads.
-    const estimated = await (await page.request.get(`/datos/${theme.id}/csv/estimar`)).json();
+    // F29: with every column the file of a large table passes the bytes allowed even when its rows fit.
+    const visible = theme.columnas.filter((c) => c.visible && !c.origen).map((c) => c.col).join(",");
+    const estimated = await (await page.request.get(`/datos/${theme.id}/csv/estimar?fields=${theme.clave},${visible}`)).json();
     const button = page.getByRole("button", { name: "Descargar CSV" });
-    if (estimated.total > estimated.max) {
+    if (estimated.total > estimated.max || estimated.bytes_estimados > estimated.max_bytes) {
       await button.click();
       await expect(page.getByTestId("csv-limit")).toContainText("el máximo por descarga es");
-      const response = await page.request.get(`/datos/${theme.id}/csv`);
-      expect(response.status()).toBe(400);
-      expect((await response.json()).error.total).toBeGreaterThan(estimated.max);
+      if (estimated.total > estimated.max) {
+        const response = await page.request.get(`/datos/${theme.id}/csv`);
+        expect(response.status()).toBe(400);
+        expect((await response.json()).error.total).toBeGreaterThan(estimated.max);
+      }
     } else if (estimated.grande) {
       await button.click();
       await expect(page.getByTestId("csv-confirm")).toContainText(/unos [\d.]+ MB; puede tardar/);
@@ -162,16 +166,16 @@ test("columns menu: select all and remove all", async ({ page }) => {
   const listed = theme.columnas.filter((c) => !c.origen && c.col !== "title");
   const headers = page.locator("#list .ant-table-thead th:not(.ant-table-selection-column)");
   const checked = page.getByRole("checkbox", { checked: true });
-  // The menu closes when the page brings the new columns.
+  // F21: the menu stays open when the page brings the new columns; it is opened only if it is not.
   const menu = async () => {
-    await page.getByRole("button", { name: "Columnas" }).click();
+    if (!(await page.getByRole("button", { name: "Seleccionar todas" }).isVisible())) await page.getByRole("button", { name: "Columnas" }).click();
     await expect(page.getByRole("button", { name: "Seleccionar todas" })).toBeVisible();
   };
   await open(page, "/datos/productos");
   await menu();
 
   await page.getByRole("button", { name: "Seleccionar todas" }).click();
-  await expect(page).toHaveURL(/cols=/);
+  await expect(page).toHaveURL(/fields=/);
   await expect(headers).toHaveCount(listed.length + 1); // and the title
   await expect(page.getByTestId("data-error-validacion")).toHaveCount(0);
   await expect(rowsOf(page)).toHaveCount(10);
@@ -189,6 +193,13 @@ test("columns menu: select all and remove all", async ({ page }) => {
   await menu();
   await page.getByRole("button", { name: "Seleccionar todas" }).click();
   await expect(headers).toHaveCount(listed.length + 1);
+});
+
+test("a theme that does not exist answers 404; the home and the themes go on (F21)", async ({ page }) => {
+  expect((await page.goto("/datos/tema-inexistente"))?.status()).toBe(404);
+  expect((await page.goto("/datos/tema-inexistente/csv/estimar"))?.status()).toBe(404);
+  expect((await page.goto("/datos"))?.status()).toBe(200);
+  expect((await page.goto("/datos/productos"))?.status()).toBe(200);
 });
 
 test("a filter of a child table and a range filter", async ({ page }) => {
@@ -359,7 +370,7 @@ test("catalog 1.10: product type with its facets, every ID in its own list, the 
 
 test("order by header: ascending, descending, back to the order of the theme; the URL, the pages, the filters and the CSV keep it (D-059)", async ({ page }) => {
   test.skip(!MOCK, "It needs the mock: the real order is tried apart.");
-  await open(page, "/datos/productos?cols=year_published,author_count");
+  await open(page, "/datos/productos?fields=year_published,author_count");
   const year = page.getByRole("columnheader", { name: /Año de publicación/ });
   await expect(page.getByRole("columnheader", { name: "Número de autores" })).toBeVisible();
   // A column that the catalog does not mark ordenable has no control.
@@ -417,7 +428,7 @@ test("values with label and the empty value: Acceso abierto in Spanish, «Sin in
   await expect.poll(() => total(page)).toBe(number(texts.at(-1).match(/\(([\d.]+)\)$/)[1]));
 
   // The table shows the label and not the code.
-  await open(page, "/datos/productos?cols=oa_status&oa_status=gold");
+  await open(page, "/datos/productos?fields=oa_status&oa_status=gold");
   await expect(rowsOf(page).first()).toContainText("Dorado");
   await shot(page, "valores-etiquetas");
   // The ID of the record is not a filter any more.
@@ -580,7 +591,7 @@ test("links between themes and back", async ({ page }) => {
   await shot(page, "enlace-persona");
 
   await page.getByTestId("detail-person_topics").locator(".ant-table-tbody button").first().click();
-  await expect(page.locator(".ant-drawer-body").getByText("Dominio")).toBeVisible();
+  await expect(page.locator(".ant-drawer-body").getByText("Dominio", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Volver" }).click();
   await page.getByRole("button", { name: "Volver" }).click();
@@ -607,7 +618,8 @@ test("states: invalid filter, empty result, beyond the offset cap and unknown th
   await expect(page.getByTestId("total")).toHaveText("1 resultado");
 
   await page.goto("/datos/no-existe");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByText("No encontramos esta tabla de datos.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver las tablas disponibles" })).toHaveAttribute("href", "/datos");
 });
 
 test("errors by type", async ({ page }) => {
@@ -630,7 +642,7 @@ test("what reaches quyca: prefix, IP, one call for the facets and cache only for
   const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": visitor } });
   const page = await context.newPage();
   // With a filtered facet: it is still a single call for the counts.
-  const url = "/datos/productos?cols=doi,publisher_name&oa_status=gold";
+  const url = "/datos/productos?fields=doi,publisher_name&oa_status=gold";
 
   await open(page, url);
   const before = (await log()).length;
@@ -638,7 +650,7 @@ test("what reaches quyca: prefix, IP, one call for the facets and cache only for
   await expect(page.getByTestId("total")).toBeVisible();
   await rowsOf(page).first().getByRole("button").first().click();
   await expect(page.getByTestId("detail-work_titles")).toBeVisible();
-  await page.request.get("/datos/productos/csv?year_published__gte=2024&year_published__lte=2024&cols=doi,publisher_name");
+  await page.request.get("/datos/productos/csv?year_published__gte=2024&year_published__lte=2024&fields=doi,publisher_name");
   const asked = (await log()).slice(before);
   await context.close();
 
@@ -656,4 +668,58 @@ test("what reaches quyca: prefix, IP, one call for the facets and cache only for
     expect(query.get("fields")).toBe("work_id,doi,publisher_name");
     expect(query.has("sort")).toBe(false);
   }
+});
+
+test("F23: «Conectar por API» opens the files of the view with their URLs and scripts", async ({ page, context }) => {
+  test.skip(!MOCK, "needs the mock (/descargas of known data)");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "/datos/productos?year_published__gte=2020&sort=-year_published");
+  await page.getByTestId("connect").click();
+  await expect(page).toHaveURL(/\/datos\/productos\/descargas\?/);
+  const query = new URL(page.url()).searchParams;
+  expect(query.get("year_published__gte")).toBe("2020");
+  expect(query.get("sort")).toBe("-year_published");
+
+  const panel = page.getByTestId("downloads-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId("relations")).toContainText("work_id");
+  const copyOf = (table) => panel.getByTestId(`copy-${table}`).first();
+  await copyOf("works").click();
+  const url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(url.pathname).toBe("/datos/productos/csv");
+  expect(url.searchParams.get("year_published__gte")).toBe("2020");
+  expect(url.searchParams.has("sep")).toBe(false);
+
+  await page.getByRole("checkbox", { name: "Para Excel en español (punto y coma)" }).check();
+  await copyOf("works").click();
+  expect(new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get("sep")).toBe("punto_y_coma");
+  await page.getByRole("checkbox", { name: "Para Excel en español (punto y coma)" }).uncheck();
+
+  await panel.getByTestId("copy-powerquery").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Power Query");
+  await panel.getByTestId("copy-view").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/datos/productos/descargas?");
+});
+
+test("F30: one box per file, all ticked; unticking asks `tablas` and the scripts follow", async ({ page }) => {
+  test.skip(!MOCK, "needs the mock (/descargas of known data)");
+  await page.goto("/datos/productos/descargas?year_published__gte=2020");
+  const choice = page.getByTestId("file-choice");
+  await expect(choice).toBeVisible();
+  const boxes = choice.getByRole("checkbox");
+  const count = await boxes.count();
+  expect(count).toBeGreaterThan(2);
+  for (let i = 0; i < count; i += 1) await expect(boxes.nth(i)).toBeChecked();
+  await expect(page.getByTestId("downloads-panel")).toBeVisible();
+  await expect(page.getByTestId("copy-works").first()).toBeVisible();
+
+  await choice.getByText("Autores", { exact: true }).click();
+  await expect(page).toHaveURL(/tablas=/);
+  expect(new URL(page.url()).searchParams.get("tablas")).not.toContain("work_authors");
+  await expect(page.getByTestId("downloads-panel")).toBeVisible();
+  await expect(page.getByTestId("copy-work_authors")).toHaveCount(0);
+
+  // The last box cannot be unticked, and ticking all again drops the parameter.
+  await choice.getByText("Autores", { exact: true }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.has("tablas")).toBe(false);
 });
