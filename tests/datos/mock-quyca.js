@@ -6,6 +6,7 @@
  *   $env:API_URL="http://127.0.0.1:5099"
  *
  * - `GET /__log` (not part of quyca) lists the requests received, with their X-Forwarded-For.
+ * - MOCK_DESCARGAS_DELAY_MS=10000 delays `/descargas` (F27: a cold quyca takes 10–13 s).
  * - MOCK_EXCLUDE=patentes,fuentes leaves those themes out of the published catalog.
  * - To see an error state, filter by an id: mock-limite, mock-pesada or mock-servidor (in products
  *   also by DOI, 10.0000/mock-limite and so on).
@@ -74,7 +75,7 @@ function valueOf(theme, column, i) {
   if (col === "oa_status") return i % 11 ? OA[i % OA.length] : null;
   if (col === "is_open_access") return OA[i % OA.length] !== "closed";
   if (col === "is_thesis") return i % 23 === 0;
-  if (col === "type" && theme.id === "productos") return [WORK_TYPES[i % WORK_TYPES.length] ?? "__null__"].filter((v) => v !== "__null__");
+  if (col === "impactu_type") return WORK_TYPES[i % WORK_TYPES.length];
   if (col === "citations_count_openalex") return (i * 37) % 5000;
   if (col === "author_count") return 1 + (i % 7);
   if (col === "keywords" || col === "abbreviations") return ["mock", `clave ${i % 6}`];
@@ -309,6 +310,50 @@ function estimate(theme, query) {
   const total = rows.length;
   return { total, max, grande: total > LARGE_FROM, bytes_estimados: total * (query.get("tabla") ? 100 : 160), max_bytes: MAX_BYTES };
 }
+/** `/descargas` (contract 02 rule 32): the files of a view with their URLs. The mock does not split in parts by year. */
+function downloads(theme, query) {
+  const base = `http://127.0.0.1:${PORT}/datos/${theme.id}/csv`;
+  const withQuery = (extra) => {
+    const q = new URLSearchParams(query);
+    q.delete("sort");
+    q.delete("tablas");
+    for (const [k, v] of Object.entries(extra)) q.set(k, v);
+    const text = q.toString();
+    return text ? `${base}?${text}` : base;
+  };
+  const files = [{ tabla: theme.tabla, etiqueta: theme.etiqueta, clave_padre: null }].concat(
+    theme.detalle.filter((section) => section.descargable).map(({ tabla, etiqueta }) => ({ tabla, etiqueta, clave_padre: theme.clave })),
+  );
+  const chosen = (query.get("tablas") ?? "").split(",").filter(Boolean);
+  const archivos = files.filter((file) => !chosen.length || chosen.includes(file.tabla)).map((file) => {
+    const own = file.tabla === theme.tabla;
+    const q = new URLSearchParams(query);
+    q.delete("tablas");
+    if (!own) q.set("tabla", file.tabla);
+    const { total } = estimate(theme, q);
+    const extra = own ? {} : { tabla: file.tabla };
+    const bytes = total * (own ? 160 : 100);
+    return {
+      ...file,
+      columnas: [],
+      filas: total,
+      bytes_estimados: bytes,
+      partes: [{ desde: null, hasta: null, filas: total, bytes_estimados: bytes, url_csv: withQuery(extra), url_csv_excel: withQuery({ ...extra, sep: "punto_y_coma" }) }],
+    };
+  });
+  const relaciones = files.slice(1).map((file) => ({ desde: `${file.tabla}.${theme.clave}`, hacia: `${theme.id}.${theme.clave}`, cardinalidad: "muchos-a-uno" }));
+  return {
+    tema: theme.id,
+    ...LOAD,
+    licencia: "CC BY 4.0",
+    filtros: Object.fromEntries([...query.keys()].filter((k) => !["fields", "sort", "page", "max", "tablas"].includes(k)).map((k) => [k, query.getAll(k)])),
+    archivos,
+    relaciones,
+    power_query: `// [mock] script de Power Query de ${theme.id}`,
+    python: `# [mock] script de Python de ${theme.id}`,
+  };
+}
+
 function sendCsv(request, response, theme, query) {
   const { text, rows, filename } = csv(theme, query);
   const visitor = request.headers["x-forwarded-for"] ?? "";
@@ -401,6 +446,7 @@ const server = http.createServer((request, response) => {
     if (tail === "detalle") return send(200, detail(theme, url.searchParams.get("id")));
     if (tail === "sugerir") return send(200, suggest(theme, url.searchParams));
     if (tail === "conteos") return send(200, counts(theme, url.searchParams));
+    if (tail === "descargas") return setTimeout(() => send(200, downloads(theme, url.searchParams)), Number(process.env.MOCK_DESCARGAS_DELAY_MS) || 0);
     if (tail === "estimar") return send(200, estimate(theme, url.searchParams));
     if (tail === "csv") return sendCsv(request, response, theme, url.searchParams);
     return missing();

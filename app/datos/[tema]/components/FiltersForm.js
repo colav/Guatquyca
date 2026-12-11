@@ -238,7 +238,7 @@ export default function FiltersForm({ columns, facets, filtros, selected = {}, u
     sent.current = serialize(next);
     const params = {
       ...(urlParams.max && { max: urlParams.max }),
-      ...(urlParams.cols && { cols: urlParams.cols }),
+      ...((urlParams.fields ?? urlParams.cols) && { fields: urlParams.fields ?? urlParams.cols }),
       ...(urlParams.sort && { sort: urlParams.sort }),
     };
     for (const [key, value] of Object.entries(next)) {

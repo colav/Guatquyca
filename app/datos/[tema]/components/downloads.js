@@ -25,7 +25,7 @@ export function tooBig({ total, max, bytes_estimados: bytes, max_bytes: maxBytes
 }
 
 /** What to do when a download does not fit: several files, each with a part of the data. */
-export const SPLIT_ADVICE = "Usa filtros, por ejemplo por año, y descarga varios archivos";
+export const SPLIT_ADVICE = "Usa filtros, por ejemplo por año, y descarga varios archivos.";
 
 /**
  * Takes the visitor to the filter of the year, to start splitting a download.

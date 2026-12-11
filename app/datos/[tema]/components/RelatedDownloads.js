@@ -33,7 +33,7 @@ function describe(estimate) {
 /** Short reason of a failed download. */
 function failure(error) {
   if (error.type === "limite") return "Hay otras descargas en curso; intenta de nuevo en unos minutos.";
-  if (error.type === "validacion" && error.total) return `Tiene ${formatNumber(error.total)} filas. ${SPLIT_ADVICE}.`;
+  if (error.type === "validacion" && error.total) return `Tiene ${formatNumber(error.total)} filas. ${SPLIT_ADVICE}`;
   if (error.type === "red") return "No fue posible conectar con el servicio de datos.";
   return "El servicio de datos tuvo un problema. Intenta de nuevo en unos minutos.";
 }
@@ -125,7 +125,7 @@ export default function RelatedDownloads({ pathname, filters, tables, yearFilter
   const states = {
     pendiente: "en espera de turno",
     descargando: "descargando…",
-    iniciada: "iniciada: sigue en las descargas del navegador",
+    iniciada: "iniciada; revísala en las descargas del navegador",
     lista: "descargada",
     cancelada: "cancelada",
   };

@@ -23,7 +23,7 @@ export async function readView(request, tema) {
   const searchParams = Object.fromEntries([...new Set(query.keys())].map((key) => [key, query.getAll(key)]));
 
   const theme = (await loadCatalog()).themes.find((t) => t.id === tema);
-  if (!theme) return { rejection: reject("Este tema no está disponible.", 404) };
+  if (!theme) return { rejection: reject("Esta tabla no está disponible.", 404) };
 
   const { filtros, invalid } = parseFilters(searchParams, theme);
   if (invalid.length) return { rejection: reject(`Revisa estos filtros: ${invalid.join(", ")}.`, 400) };
@@ -33,7 +33,7 @@ export async function readView(request, tema) {
   if (tabla && !relatedTables(theme).some((t) => t.tabla === tabla)) return { rejection: reject("Esa tabla no se puede descargar.", 400) };
   const sep = [].concat(searchParams.sep ?? [])[0] === SEMICOLON ? SEMICOLON : undefined;
 
-  const fields = tabla ? undefined : requestedFields(theme, selectedColumns(theme, searchParams.cols));
+  const fields = tabla ? undefined : requestedFields(theme, selectedColumns(theme, searchParams.fields ?? searchParams.cols));
   // The order of the table goes with the file of the theme; the related tables have their own.
   const sort = tabla ? undefined : parseSort(searchParams.sort, theme);
   return { theme, options: { filtros, fields, sort, tabla, sep, visitor: visitorIp(request.headers) } };

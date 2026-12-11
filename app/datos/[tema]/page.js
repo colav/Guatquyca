@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 /* Components */
+import CanonicalUrl from "./components/CanonicalUrl";
 import DataVersion from "../components/DataVersion";
 import Filters from "./components/Filters";
 import License from "../components/License";
@@ -45,7 +46,7 @@ export default async function ThemeDataPage({ params, searchParams }) {
 
   const { themes, licencia, documentacion } = await loadCatalog();
   const theme = themes.find((t) => t.id === local.id);
-  const resultsKey = JSON.stringify([local.id, { ...searchParams, cols: undefined }]);
+  const resultsKey = JSON.stringify([local.id, { ...searchParams, cols: undefined, fields: undefined }]);
 
   return (
     // The whole width of the browser: wide tables need it. The side margin is the one of the site.
@@ -61,6 +62,7 @@ export default async function ThemeDataPage({ params, searchParams }) {
 
         {theme ? (
           <>
+            <CanonicalUrl listKeys={theme.columnas.filter((c) => c.selector || c.filtro === "lista").map((c) => c.col)} />
             <Suspense fallback={<Loading />} key={theme.id}>
               <Filters theme={theme} searchParams={searchParams} />
             </Suspense>
@@ -69,7 +71,7 @@ export default async function ThemeDataPage({ params, searchParams }) {
             </Suspense>
           </>
         ) : (
-          <Alert type="info" showIcon message="Este tema estará disponible próximamente." />
+          <Alert type="info" showIcon message="Esta tabla estará disponible próximamente." />
         )}
         <License licencia={licencia} documentacion={documentacion} />
       </Col>

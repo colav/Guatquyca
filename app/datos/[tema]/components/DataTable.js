@@ -12,7 +12,7 @@ import { useState } from "react";
 import URLBuilder from "@/lib/utils/URLBuilder";
 
 /* UI Library Components */
-import { Button, Table } from "antd";
+import { Button, Table, Tooltip } from "antd";
 
 /* Styles */
 import styles from "../styles.module.css";
@@ -53,9 +53,16 @@ export default function DataTable({ theme, themes, rows, columns, keyColumn, tit
     router.replace(URLBuilder(pathname, rest, { ...(next && { sort: next }), page: 1 }), { scroll: false });
   };
 
+  /** Header on one line: what does not fit ends in «…» and the whole text is in the tooltip (F29, with every column on screen). */
+  const header = (label) => (
+    <Tooltip title={label}>
+      <span className={styles.header}>{label}</span>
+    </Tooltip>
+  );
+
   const tableColumns = [
     {
-      title: titleLabel,
+      title: header(titleLabel),
       dataIndex: "title",
       key: "title",
       width: 320,
@@ -71,7 +78,7 @@ export default function DataTable({ theme, themes, rows, columns, keyColumn, tit
       ),
     },
     ...columns.map((column) => ({
-      title: column.etiqueta,
+      title: header(column.etiqueta),
       dataIndex: column.col,
       key: column.col,
       width: WIDE.includes(column.col) ? 220 : 150,
@@ -85,6 +92,7 @@ export default function DataTable({ theme, themes, rows, columns, keyColumn, tit
     <>
       <Table
         size="small"
+        className={styles.table}
         bordered
         rowKey={keyColumn}
         columns={tableColumns}

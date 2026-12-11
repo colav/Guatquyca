@@ -7,10 +7,10 @@ import SeparatorOption, { SEMICOLON, useSemicolon } from "@/app/datos/components
 
 /* Hooks */
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 /* Icons */
-import { DownloadOutlined, SettingOutlined } from "@ant-design/icons";
+import { DownloadOutlined, LinkOutlined, SettingOutlined } from "@ant-design/icons";
 
 /* lib */
 import URLBuilder from "@/lib/utils/URLBuilder";
@@ -23,6 +23,9 @@ import styles from "../styles.module.css";
 
 /* UI Library Components */
 import { Alert, Button, Checkbox, Flex, Popover, Space } from "antd";
+
+/** Whether the menu of columns is open, by theme: in some browsers the toolbar is mounted again when the table arrives. */
+let menuOf = { theme: null, open: false };
 
 /**
  * Toolbar shows the total, the column selector and the CSV download of the filtered view.
@@ -43,15 +46,25 @@ export default function Toolbar({ theme, total, catalogColumns, clave, related, 
   const router = useRouter();
   const pathname = usePathname();
   const [downloading, setDownloading] = useState(false);
+  // F27: the button answers at once while the page of the files is made.
+  const [connecting, startConnecting] = useTransition();
   const [state, setState] = useState({});
   const [semicolon, setSemicolon] = useSemicolon();
+  // F21: the menu of columns stays open while the table is renewed; only a click outside or the button closes it.
+  const [columnsOpen, setOpen] = useState(menuOf.theme === theme && menuOf.open);
+  const setColumnsOpen = (open) => {
+    menuOf = { theme, open };
+    setOpen(open);
+  };
 
   const setColumns = (cols) => {
-    if (cols.length) router.replace(URLBuilder(pathname, urlParams, { cols: cols.join(",") }), { scroll: false });
+    // `cols` is the old name of `fields`; it is dropped so that the URL has only one.
+    const { cols: _old, ...rest } = urlParams;
+    if (cols.length) router.replace(URLBuilder(pathname, rest, { fields: cols.join(",") }), { scroll: false });
   };
 
   const filters = Object.fromEntries(Object.entries(filtros).map(([k, v]) => [k, Array.isArray(v) ? joinValues(v) : v]));
-  const params = { ...filters, ...(sort && { sort }), cols: columns.map((c) => c.col).join(","), ...(semicolon && { sep: SEMICOLON }) };
+  const params = { ...filters, ...(sort && { sort }), fields: columns.map((c) => c.col).join(","), ...(semicolon && { sep: SEMICOLON }) };
   const url = URLBuilder(`${pathname}/csv`, params);
   // What was said about a download belongs to the view that asked for it.
   const { error, confirm, over, started } = state.url === url ? state : {};
@@ -97,6 +110,8 @@ export default function Toolbar({ theme, total, catalogColumns, clave, related, 
           <SeparatorOption semicolon={semicolon} onChange={setSemicolon} />
           <Popover
             trigger="click"
+            open={columnsOpen}
+            onOpenChange={setColumnsOpen}
             placement="bottomRight"
             content={
               <>
@@ -130,6 +145,16 @@ export default function Toolbar({ theme, total, catalogColumns, clave, related, 
           >
             Descargar CSV
           </Button>
+          <Button
+            size="small"
+            icon={<LinkOutlined />}
+            data-testid="connect"
+            loading={connecting}
+            disabled={connecting}
+            onClick={() => startConnecting(() => router.push(URLBuilder(`${pathname}/descargas`, { ...filters, ...(sort && { sort }), fields: columns.map((c) => c.col).join(",") })))}
+          >
+            {connecting ? "Preparando…" : "Conectar por API"}
+          </Button>
           {related.length > 0 && <RelatedDownloads pathname={pathname} filters={filters} tables={related} yearFilter={yearFilter} semicolon={semicolon} />}
         </Space>
       </Flex>
@@ -161,7 +186,7 @@ export default function Toolbar({ theme, total, catalogColumns, clave, related, 
           message={`El resultado tiene ${tooBig(over)}.`}
           description={
             <Space direction="vertical" size={4}>
-              <span>{SPLIT_ADVICE}.</span>
+              <span>{SPLIT_ADVICE}</span>
               {yearFilter && (
                 <Button size="small" onClick={() => focusYearFilter(yearFilter)}>
                   Filtrar por año
