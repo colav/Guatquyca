@@ -17,6 +17,15 @@
   transform: scale(1.1);
 }
 
+/* Credit logo with the same hover zoom as .logo, keeping its own fixed size */
+.creditLogo {
+  transition: transform 0.3s ease;
+}
+
+.creditLogo:hover {
+  transform: scale(1.1);
+}
+
 #title {
   color: #234461;
   font-size: 16px;
@@ -42,7 +51,7 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px 48px;
+  gap: 16px 32px;
   padding-bottom: 12px;
 }
 
@@ -50,6 +59,20 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Subtle vertical divider between credit blocks (gap + padding = 64px of space) */
+.creditBlock + .creditBlock {
+  padding-left: 32px;
+  border-left: 1px solid #c3cbd8;
+}
+
+/* Blocks may wrap into several rows: drop the divider */
+@media (max-width: 1200px) {
+  .creditBlock + .creditBlock {
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
 .creditTitle {

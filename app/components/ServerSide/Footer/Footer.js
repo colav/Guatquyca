@@ -24,7 +24,7 @@ import { Layout } from "antd";
 const Footer = Layout;
 
 /* Date of the last user interface release (dd/mm/yyyy). Update it on each release. */
-const UI_UPDATED_AT = "24/11/2026";
+const UI_UPDATED_AT = "18/12/2026";
 
 /**
  * FooterLink renders a footer link: Next Link for internal routes, anchor for external URLs and mailto.
@@ -84,6 +84,24 @@ export default function Foot() {
               height={32}
               className={styles.logo}
               priority={false}
+            />
+          </Link>
+        </div>
+        <div className={styles.creditBlock}>
+          <div className={styles.creditTitle}>
+            Infraestructura patrocinada por
+          </div>
+          <Link
+            href="https://metabiblioteca.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Image
+              src="/media/logo-metabiblioteca-header.png"
+              alt="Logotipo Metabiblioteca"
+              width={115}
+              height={68}
+              className={styles.creditLogo}
             />
           </Link>
         </div>
