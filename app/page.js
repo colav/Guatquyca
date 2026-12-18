@@ -7,6 +7,7 @@ import SearchBar from "./components/ClientSide/SearchBar/SearchBar";
 import OurDataSection from "./components/ClientSide/OurDataSection/OurDataSection";
 import NewsletterSection from "./components/ClientSide/NewsletterSection/NewsletterSection";
 import ObservatoriesSection from "./components/ClientSide/ObservatoriesSection/ObservatoriesSection";
+import SourcesSection from "./components/ClientSide/SourcesSection/SourcesSection";
 
 /* Icons */
 import { DownloadOutlined, LinkOutlined } from "@ant-design/icons";
@@ -79,6 +80,7 @@ export default function Home() {
       <OurDataSection />
       <ObservatoriesSection />
       <NewsletterSection />
+      <SourcesSection />
       <Row justify="center" align="middle" id={styles.cta}>
         <Row
           justify="space-around"

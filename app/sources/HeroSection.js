@@ -23,6 +23,17 @@ import styles from "./styles.module.css";
  * @returns {JSX.Element} The hero section with title, search bar, and statistics
  */
 export default function HeroSection({ data }) {
+  // Total of sources = sum of the counts of every source type (same data as the type cards below).
+  const totalSources = (data?.source_types || []).reduce(
+    (sum, type) => sum + (Number(type.count) || 0),
+    0,
+  );
+  // Rounded down to thousands so that "más de" stays true; omitted if the API gave no counts.
+  const totalLabel =
+    totalSources >= 1000
+      ? `más de ${(Math.floor(totalSources / 1000) * 1000).toLocaleString("es-CO")} opciones: `
+      : "";
+
   return (
     <section className={styles.hero}>
       <div className={styles.hero_bg_grid} aria-hidden />
@@ -40,9 +51,9 @@ export default function HeroSection({ data }) {
         </h1>
 
         <p className={styles.hero_sub}>
-          Explora más de 270.000 opciones: revistas, repositorios, conferencias
-          y más, con métricas de impacto, acceso abierto y producción de
-          investigadores colombianos.
+          Explora {totalLabel}revistas, repositorios, conferencias y más, con
+          métricas de impacto, acceso abierto y producción de investigadores
+          colombianos.
         </p>
 
         <div className={styles.search_wrapper}>

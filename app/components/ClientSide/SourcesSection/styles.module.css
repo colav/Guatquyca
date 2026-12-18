@@ -1,0 +1,100 @@
+.sources_section {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 25px;
+  padding: 96px 20px;
+  text-align: center;
+  background: #fff;
+  color: #052036;
+}
+
+.content_container {
+  position: relative;
+  margin: 0 auto;
+}
+
+.icon {
+  font-size: 36px;
+  color: #39658c;
+  margin-bottom: 10px;
+}
+
+.main_title {
+  color: #3b72a1;
+  font-size: 32px;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.description {
+  color: #3f3d35;
+  font-size: 18px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 4px 14px;
+  border: 1px solid #c9bd94;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a4430;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .primary_button:hover .arrow,
+  .primary_button:focus-visible .arrow {
+    transform: translateX(4px);
+  }
+}
+
+.arrow {
+  display: inline-block;
+}
+
+/* globals.css paints every link teal with !important: the contrast on this band needs the dark blue. */
+.secondary_link.secondary_link {
+  color: #2f567a !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.secondary_link.secondary_link:hover,
+.secondary_link.secondary_link:focus-visible {
+  color: #052036 !important;
+}
+
+@media (max-width: 993px) {
+  .sources_section {
+    padding: 64px 15px;
+    margin-top: 50px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+}
