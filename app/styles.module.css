@@ -12,6 +12,11 @@
   margin-top: 0;
 }
 
+/* Intro text above the search examples table (h3 default is ≈ 18.7px) */
+.card_intro {
+  font-size: 15px;
+}
+
 #card_container {
   padding: 20px 5px 0 5px;
   text-align: center;

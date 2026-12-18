@@ -50,10 +50,11 @@ export default function Home() {
           </Col>
           <Col sm={24} xl={12} xxl={12} id={styles.card_container}>
             <Card size="small" hoverable>
-              <h3 className={styles.marginTop_0}>
+              <h3 className={`${styles.marginTop_0} ${styles.card_intro}`}>
                 La información puede ser consultada por autores, instituciones,
                 unidades académicas, subunidades académicas, grupos de
-                investigación, patentes, productos y proyectos.
+                investigación, patentes, productos, proyectos, fuentes, ciudades
+                y departamentos geográficos.
               </h3>
               <div id={"searchbar_container"}>
                 <Suspense>

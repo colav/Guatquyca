@@ -58,6 +58,16 @@ export default function HomeTable() {
     },
     {
       key: "10",
+      search: "Ciudades",
+      example: "Medellín",
+    },
+    {
+      key: "11",
+      search: "Departamentos geográficos",
+      example: '"Valle del Cauca"',
+    },
+    {
+      key: "12",
       search: "Convenios",
       example: "Módulo en desarrollo, próximamente disponible.",
     },
