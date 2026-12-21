@@ -88,9 +88,7 @@ export default function Foot() {
           </Link>
         </div>
         <div className={styles.creditBlock}>
-          <div className={styles.creditTitle}>
-            Infraestructura patrocinada por
-          </div>
+          <div className={styles.creditTitle}>Colaborador</div>
           <Link
             href="https://metabiblioteca.com/"
             target="_blank"
